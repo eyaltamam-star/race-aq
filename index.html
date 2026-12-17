@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>המירוץ לאקווריום - אקווריום ישראל</title>
+<style>
+:root{--deep:#041e36;--mid:#0a4275;--bright:#0077b6;--aqua:#00b4d8;--gold:#ffb703;--gold2:#fb8500;--dark:#0f2942;--muted:#4a6b82;--ok:#10b981;--err:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:linear-gradient(180deg,#02182b,#073b66 55%,#0b538c);color:var(--dark);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px;overflow-x:hidden}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bbl{position:absolute;bottom:-30px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(144,224,239,.08));border-radius:50%;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.7}85%{opacity:.4}100%{transform:translateY(-110vh);opacity:0}}
+.wrap{width:100%;max-width:480px;z-index:1;display:flex;flex-direction:column;gap:12px}
+.hdr{background:rgba(255,255,255,.96);border-radius:18px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 22px rgba(0,0,0,.25);border-bottom:4px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:1.1rem;font-weight:800;color:var(--mid);line-height:1.15}
+.brand span{font-size:.76rem;color:var(--bright);font-weight:600;display:block}
+.tbadge{background:#e0f4ff;color:var(--mid);padding:5px 10px;border-radius:10px;font-size:.76rem;font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #bae6fd}
+.prog{background:rgba(255,255,255,.15);backdrop-filter:blur(6px);border-radius:12px;padding:9px 13px;color:#fff;display:none}
+.ptop{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;margin-bottom:5px}
+.ptrack{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--aqua),var(--gold));width:0;transition:width .4s}
+.card{background:rgba(255,255,255,.97);border-radius:22px;padding:20px 16px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pill{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1200;font-weight:800;font-size:.78rem;padding:4px 11px;border-radius:99px;margin-bottom:8px}
+h2{font-size:1.28rem;color:var(--deep);margin-bottom:6px;line-height:1.25}
+p.desc{font-size:.92rem;color:var(--muted);line-height:1.5;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:.88rem;margin-bottom:6px;color:var(--mid)}
+input[type=text]{width:100%;padding:13px 14px;border:2px solid #cbd5e1;border-radius:12px;font-size:1rem;outline:none;background:#f8fafc;margin-bottom:12px}
+input[type=text]:focus{border-color:var(--bright);background:#fff}
+input[type=text]:disabled{background:#e2e8f0;color:#64748b;cursor:not-allowed}
+.btn{width:100%;padding:13px 16px;border:none;border-radius:13px;font-size:.98rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,opacity .2s;text-decoration:none}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-p{background:linear-gradient(135deg,var(--bright),var(--mid));color:#fff;box-shadow:0 5px 15px rgba(10,66,117,.28)}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1f1400;box-shadow:0 5px 15px rgba(251,133,0,.32)}
+.btn-s{background:#e2e8f0;color:var(--dark);font-size:.88rem;padding:10px}
+.stack{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:15px;overflow:hidden;background:#03192e;box-shadow:0 6px 18px rgba(0,0,0,.22);margin-bottom:12px;border:2px solid #bae6fd}
+.stage iframe,.stage>div{width:100%;height:100%;border:0;display:block}
+.lock-msg{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:10px;border-radius:11px;font-size:.86rem;font-weight:700;text-align:center}
+.scene{width:100%;height:100%;position:relative;overflow:hidden}
+.sc1{background:linear-gradient(180deg,#0077b6,#023e8a 65%,#03045e)}
+.sc2{background:linear-gradient(180deg,#072540,#041526 60%,#020b14)}
+.sc3{background:linear-gradient(180deg,#031324,#06213d 65%,#020a14)}
+.sc4{background:linear-gradient(180deg,#0b4f6c,#083d56 60%,#05293b)}
+.rays{position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.07) 16px,transparent 16px,transparent 44px);animation:sway 5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sway{from{transform:skewX(-4deg) translateX(-6px)}to{transform:skewX(4deg) translateX(6px)}}
+.sand{position:absolute;bottom:0;left:0;right:0;height:20px;background:linear-gradient(180deg,#d4a373,#bc8a5f);border-radius:50% 50% 0 0/8px 8px 0 0}
+.sc2 .sand,.sc3 .sand{background:linear-gradient(180deg,#1e3a52,#0f2336)}
+.sc4 .sand{background:linear-gradient(180deg,#6b705c,#4a4e3f)}
+.sr{position:absolute;animation:swimR linear infinite}
+.sl{position:absolute;animation:swimL linear infinite}
+@keyframes swimR{0%{left:-160px;transform:translateY(0)}50%{transform:translateY(-6px)}100%{left:calc(100% + 160px);transform:translateY(0)}}
+@keyframes swimL{0%{right:-160px;transform:translateY(0)}50%{transform:translateY(5px)}100%{right:calc(100% + 160px);transform:translateY(0)}}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.opt{width:100%;text-align:right;padding:12px 14px;background:#f1f5f9;border:2px solid #cbd5e1;border-radius:12px;font-size:.94rem;font-weight:700;color:var(--dark);cursor:pointer}
+.opt.sel{border-color:var(--bright);background:#bae6fd;color:var(--deep)}
+.cam{border:2.5px dashed var(--bright);background:#f0f9ff;border-radius:16px;padding:18px 14px;text-align:center;margin-bottom:12px}
+.cam-ico{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--bright),var(--mid));color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.5rem}
+.prev{display:none;margin-top:12px;border-radius:12px;overflow:hidden;border:3px solid var(--ok)}
+.prev img{width:100%;max-height:220px;object-fit:cover;display:block}
+.vtag{background:var(--ok);color:#fff;font-size:.8rem;font-weight:800;padding:5px;text-align:center}
+.sw-box{background:linear-gradient(135deg,#041e36,#0a365c);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px;border:2px solid var(--aqua);box-shadow:0 8px 20px rgba(4,30,54,.35)}
+.pulse{display:inline-block;font-size:1rem;font-weight:800;color:var(--gold);background:rgba(255,183,3,.14);border:1px solid rgba(255,183,3,.45);padding:5px 13px;border-radius:99px;margin-bottom:8px;animation:pglow 1.4s infinite ease-in-out}
+@keyframes pglow{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 8px rgba(255,183,3,.3)}50%{opacity:.5;transform:scale(1.04);box-shadow:0 0 18px rgba(255,183,3,.75)}}
+.digits{font-size:2.5rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:2px;color:#fff;text-shadow:0 0 14px rgba(0,180,216,.6)}
+.tsub{font-size:.8rem;color:#90e0ef;margin-top:2px}
+.qlock{opacity:.55;pointer-events:none;transition:opacity .35s}
+.qlock.open{opacity:1;pointer-events:auto}
+.fb{padding:11px 13px;border-radius:11px;font-size:.88rem;font-weight:700;margin-top:10px;display:none;line-height:1.4}
+.fb-e{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.reset{text-align:center;margin-top:14px}
+.reset button{background:none;border:none;color:rgba(255,255,255,.75);font-size:.76rem;text-decoration:underline;cursor:pointer}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles"></div>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="30" fill="#e0f4ff" stroke="#0077b6" stroke-width="3"/>
+        <path d="M16 32C22 21 36 20 45 27L53 21V43L45 37C36 44 22 43 16 32Z" fill="#0077b6"/>
+        <circle cx="24" cy="30" r="2.5" fill="#fff"/>
+        <path d="M29 25C32 29 32 35 29 39" stroke="#90e0ef" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div><h1>המירוץ לאקווריום</h1><span>אקווריום ישראל • ירושלים</span></div>
+    </div>
+    <div id="teamBadge" class="tbadge hidden"></div>
+  </header>
+
+  <div class="prog" id="progWrap">
+    <div class="ptop"><span id="progLbl">תחנה 1 מתוך 4</span><span id="progPct">15%</span></div>
+    <div class="ptrack"><div class="pfill" id="progFill"></div></div>
+  </div>
+
+  <!-- START -->
+  <section class="card" id="scr0">
+    <span class="pill">🏁 הזנקת המירוץ</span>
+    <h2>ברוכים הבאים למירוץ הגדול!</h2>
+    <p class="desc">בכל תחנה תצפו בסרטון מיוחד עד סופו, תגלו סודות על עולם הים ותבצעו משימה שתפתח את התחנה הבאה.</p>
+    <label for="teamIn">הזינו את שם הקבוצה שלכם:</label>
+    <input type="text" id="teamIn" placeholder="לדוגמה: כרישי המעמקים">
+    <button class="btn btn-g" onclick="startGame()">צאו לדרך! 🚀</button>
+    <div class="fb fb-e" id="err0">יש להזין שם קבוצה כדי להתחיל במירוץ.</div>
+  </section>
+
+  <!-- STATION 1 -->
+  <section class="card hidden" id="scr1">
+    <span class="pill">📍 תחנה 1: שונית האלמוגים</span>
+    <h2 id="t1">צפו בסרטון וגלו את סוד השושנון</h2>
+    <p class="desc" id="d1">צפו בסרטון עד הסוף (ללא דילוג קדימה). השאלה נפתחת בסוף הסרטון.</p>
+    <div class="stage" id="vBox1"><div id="yt1"></div></div>
+    <div class="stage hidden" id="aBox1">
+      <div class="scene sc1">
+        <div class="rays"></div>
+        <!-- Clownfish swimming RIGHT (Head on RIGHT, Tail on LEFT) -->
+        <svg class="sr" style="top:24%;width:66px;animation-duration:8s" viewBox="0 0 80 45">
+          <path d="M68 22C58 8 34 8 22 20L8 11V33L22 24C34 36 58 36 68 22Z" fill="#ff6b00"/>
+          <path d="M50 11C47 18 47 26 50 33M35 12C32 18 32 26 35 33" stroke="#fff" stroke-width="5"/>
+          <circle cx="59" cy="20" r="2.4" fill="#111"/>
+        </svg>
+        <!-- Clownfish swimming LEFT (Head on LEFT, Tail on RIGHT) -->
+        <svg class="sl" style="top:54%;width:54px;animation-duration:10s;animation-delay:1.5s" viewBox="0 0 80 45">
+          <path d="M12 22C22 8 46 8 58 20L72 11V33L58 24C46 36 22 36 12 22Z" fill="#ff8500"/>
+          <path d="M30 11C33 18 33 26 30 33M45 12C48 18 48 26 45 33" stroke="#fff" stroke-width="5"/>
+          <circle cx="21" cy="20" r="2.4" fill="#111"/>
+        </svg>
+        <div class="sand"></div>
+      </div>
+    </div>
+    <div class="stack" id="vCtrl1">
+      <div class="lock-msg" id="lck1">🔒 השאלה נפתחת בסוף הסרטון</div>
+      <button class="btn btn-g hidden" id="nxt1" onclick="openQ1()">מעבר לשאלה 🐠</button>
+    </div>
+    <div class="hidden" id="qArea1">
+      <label>מה הסיבה להתנהגות של דגי השושנון (נמו)?</label>
+      <div class="opts" id="opts1">
+        <button class="opt" onclick="pick1(this,false)">מכיוון שהמים באקווריום קרים מדי עבורם</button>
+        <button class="opt" onclick="pick1(this,true)">מכיוון שאין להם שושנה</button>
+        <button class="opt" onclick="pick1(this,false)">מכיוון שהם מחפשים מזון בקרקעית החולית</button>
+        <button class="opt" onclick="pick1(this,false)">מכיוון שהם מפחדים מדגי האלמוגים האחרים</button>
+      </div>
+      <button class="btn btn-p" onclick="sub1()">בדיקת תשובה והמשך לתחנה 2 ✅</button>
+      <div class="fb fb-e" id="err1"></div>
+      <div class="stack"><button class="btn btn-s" onclick="showV1()">🔄 צפייה שנית בסרטון</button></div>
+    </div>
+  </section>
+
+  <!-- STATION 2 -->
+  <section class="card hidden" id="scr2">
+    <span class="pill">📍 תחנה 2: התצוגה המרכזית</span>
+    <h2 id="t2">צפו בסרטון וגלו את המשימה הבאה</h2>
+    <p class="desc" id="d2">צפו בסרטון עד הסוף (ללא דילוג קדימה). המשימה נפתחת בסוף הסרטון.</p>
+    <div class="stage" id="vBox2"><div id="yt2"></div></div>
+    <div class="stage hidden" id="aBox2">
+      <div class="scene sc2">
+        <div class="rays"></div>
+        <!-- Shark swimming RIGHT (Head on RIGHT, Tail on LEFT) -->
+        <svg class="sr" style="top:14%;width:125px;animation-duration:9s" viewBox="0 0 140 55">
+          <path d="M125 30C105 16 70 14 35 25L8 12L16 30L6 45L35 34C68 42 105 40 125 30Z" fill="#5c768d"/>
+          <path d="M78 18L66 4L58 19Z" fill="#486075"/>
+          <path d="M85 34L74 47L67 35Z" fill="#486075"/>
+          <circle cx="110" cy="27" r="2.3" fill="#fff"/>
+        </svg>
+        <!-- Detailed Stingray swimming LEFT (Disc body & head on LEFT, long whip tail on RIGHT) -->
+        <svg class="sl" style="top:54%;width:118px;animation-duration:10.5s;animation-delay:1s" viewBox="0 0 150 60">
+          <path d="M12 30C26 14 54 6 76 16C84 20 88 26 94 28L146 25L146 29L94 32C88 34 84 40 76 44C54 54 26 46 12 30Z" fill="#4a6b82"/>
+          <path d="M24 30C36 20 56 16 72 24C56 32 36 36 24 30Z" fill="#6488a3" opacity=".65"/>
+          <circle cx="30" cy="26" r="2.2" fill="#e0f2fe"/>
+          <circle cx="30" cy="34" r="2.2" fill="#e0f2fe"/>
+        </svg>
+        <!-- Silver fish school swimming RIGHT (Head on RIGHT, Tail on LEFT) -->
+        <svg class="sr" style="top:38%;width:52px;animation-duration:6.5s;animation-delay:2s" viewBox="0 0 65 34">
+          <path d="M56 14C46 5 30 5 20 14L9 7V21L20 14C30 23 46 23 56 14Z" fill="#cbd5e1"/>
+          <circle cx="48" cy="13" r="1.5" fill="#0f172a"/>
+          <path d="M50 22C42 15 30 15 22 22L14 17V27L22 22C30 29 42 29 50 22Z" fill="#94a3b8"/>
+          <circle cx="43" cy="21" r="1.4" fill="#0f172a"/>
+        </svg>
+        <div class="sand"></div>
+      </div>
+    </div>
+    <div class="stack" id="vCtrl2">
+      <div class="lock-msg" id="lck2">🔒 השאלה נפתחת בסוף הסרטון</div>
+      <button class="btn btn-g hidden" id="nxt2" onclick="openM2()">מעבר למשימת הצילום 📸</button>
+    </div>
+    <div class="hidden" id="mArea2">
+      <div class="cam">
+        <div class="cam-ico">📷</div>
+        <h3 style="font-size:1.08rem;color:var(--deep);margin-bottom:6px">צלמו את התצוגה הגדולה ביותר באקווריום!</h3>
+        <p style="font-size:.86rem;color:var(--muted);margin-bottom:12px">עמדו מול התצוגה הגדולה, פתחו את המצלמה וצלמו תמונה ברורה של המים והדגים.</p>
+        <input type="file" id="camIn2" accept="image/*" capture="environment" class="hidden" onchange="onPhoto2(event)">
+        <button class="btn btn-p" onclick="document.getElementById('camIn2').click()">📷 פתיחת מצלמה וצילום התצוגה</button>
+        <div class="prev" id="prevWrap2">
+          <img id="prevImg2" alt="תצוגה">
+          <div class="vtag" id="vTag2">✅ אומת!</div>
+        </div>
+      </div>
+      <button class="btn btn-g hidden" id="done2" onclick="sub2()">שליחת התמונה והמשך לתחנה 3 🦈</button>
+      <div class="fb fb-e" id="err2"></div>
+      <div class="stack"><button class="btn btn-s" onclick="showV2()">🔄 צפייה שנית בסרטון</button></div>
+    </div>
+  </section>
+
+  <!-- STATION 3 -->
+  <section class="card hidden" id="scr3">
+    <span class="pill">📍 תחנה 3: תצפית כרישים</span>
+    <h2 id="t3">צפו בסרטון לפני משימת התצפית</h2>
+    <p class="desc" id="d3">צפו בסרטון עד הסוף (ללא דילוג קדימה). המשימה נפתחת בסוף הסרטון.</p>
+    <div class="stage" id="vBox3"><div id="yt3"></div></div>
+    <div class="stage hidden" id="aBox3">
+      <div class="scene sc3">
+        <div class="rays"></div>
+        <!-- Large Shark swimming RIGHT (Head on RIGHT, Tail on LEFT) -->
+        <svg class="sr" style="top:26%;width:160px;animation-duration:8.5s" viewBox="0 0 160 65">
+          <path d="M148 36C122 18 78 15 40 29L8 13L18 35L6 54L40 40C78 50 122 48 148 36Z" fill="#475569"/>
+          <path d="M138 36C115 43 80 43 45 37C80 47 115 46 138 36Z" fill="#94a3b8"/>
+          <path d="M90 21L75 4L65 22Z" fill="#334155"/>
+          <path d="M98 41L84 57L76 42Z" fill="#334155"/>
+          <path d="M112 31V39M107 31V39M102 31V39" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="130" cy="31" r="2.6" fill="#e2e8f0"/>
+        </svg>
+        <div class="sand"></div>
+      </div>
+    </div>
+    <div class="stack" id="vCtrl3">
+      <div class="lock-msg" id="lck3">🔒 השאלה נפתחת בסוף הסרטון</div>
+      <button class="btn btn-g hidden" id="nxt3" onclick="openM3()">התחלת תצפית כרישים (3 דקות) ⏱️</button>
+    </div>
+    <div class="hidden" id="mArea3">
+      <div class="sw-box">
+        <div class="pulse">🦈 עקבו אחר תנועת הכרישים</div>
+        <div class="digits" id="dig3">03:00</div>
+        <div class="tsub" id="sub3">המענה לשאלה ייפתח מיד עם סיום הספירה לאחור</div>
+      </div>
+      <div class="qlock" id="qLock3">
+        <label for="ans3">הכרישים פעילים יותר או פחות בלילה?</label>
+        <input type="text" id="ans3" placeholder="ממתין לסיום הסטופר..." disabled>
+        <button class="btn btn-p" id="btn3" onclick="sub3()" disabled>🔒 המענה ייפתח בסיום הסטופר</button>
+      </div>
+      <div class="fb fb-e" id="err3"></div>
+      <div class="stack"><button class="btn btn-s" onclick="showV3()">🔄 צפייה שנית בסרטון</button></div>
+    </div>
+  </section>
+
+  <!-- STATION 4 -->
+  <section class="card hidden" id="scr4">
+    <span class="pill">📍 תחנה 4: מים מתוקים</span>
+    <h2 id="t4">צפו בסרטון וגלו את התצוגה הבאה</h2>
+    <p class="desc" id="d4">צפו בסרטון עד הסוף (ללא דילוג קדימה). המשימה נפתחת בסוף הסרטון.</p>
+    <div class="stage" id="vBox4"><div id="yt4"></div></div>
+    <div class="stage hidden" id="aBox4">
+      <div class="scene sc4">
+        <div class="rays"></div>
+        <!-- Tilapia (אמנון) swimming RIGHT (Head on RIGHT, Tail on LEFT) -->
+        <svg class="sr" style="top:22%;width:86px;animation-duration:8.5s" viewBox="0 0 100 50">
+          <path d="M88 25C74 8 42 8 24 21L8 12V38L24 29C42 42 74 42 88 25Z" fill="#52796f"/>
+          <path d="M68 13L56 6L36 13Z" fill="#354f52"/>
+          <path d="M66 16V34M56 15V35M46 16V34" stroke="#2f3e46" stroke-width="2" opacity=".6"/>
+          <circle cx="77" cy="22" r="2.5" fill="#fff"/>
+          <circle cx="77.5" cy="22" r="1.2" fill="#111"/>
+        </svg>
+        <!-- Catfish (שפמנון) swimming LEFT near bottom (Head & whiskers on LEFT, long tail on RIGHT) -->
+        <svg class="sl" style="top:58%;width:128px;animation-duration:10.5s;animation-delay:1s" viewBox="0 0 150 50">
+          <path d="M14 28C28 16 64 16 104 23L144 16L138 28L145 38L104 33C64 38 28 38 14 28Z" fill="#4a4e3f"/>
+          <path d="M16 29Q4 24 2 20M16 31Q4 35 2 40M20 32Q10 38 8 43" stroke="#2b2d24" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M52 19L62 10L68 20Z" fill="#383b2f"/>
+          <circle cx="24" cy="25" r="2" fill="#e2e8f0"/>
+        </svg>
+        <div class="sand"></div>
+      </div>
+    </div>
+    <div class="stack" id="vCtrl4">
+      <div class="lock-msg" id="lck4">🔒 השאלה נפתחת בסוף הסרטון</div>
+      <button class="btn btn-g hidden" id="nxt4" onclick="openM4()">מעבר למשימת הצילום והשאלה 📸</button>
+    </div>
+    <div class="hidden" id="mArea4">
+      <div class="cam">
+        <div class="cam-ico">📷</div>
+        <h3 style="font-size:1.08rem;color:var(--deep);margin-bottom:6px">צלמו את האקווריום!</h3>
+        <p style="font-size:.86rem;color:var(--muted);margin-bottom:12px">פתחו את המצלמה, צלמו את התצוגה שלפניכם ולאחר מכן ענו על השאלה.</p>
+        <input type="file" id="camIn4" accept="image/*" capture="environment" class="hidden" onchange="onPhoto4(event)">
+        <button class="btn btn-p" onclick="document.getElementById('camIn4').click()">📷 פתיחת מצלמה וצילום האקווריום</button>
+        <div class="prev" id="prevWrap4">
+          <img id="prevImg4" alt="תצוגת תחנה 4">
+          <div class="vtag" id="vTag4">✅ התמונה נשמרה בהצלחה!</div>
+        </div>
+      </div>
+
+      <label for="ans4">איזו תצוגה זו?</label>
+      <input type="text" id="ans4" placeholder="הקלידו את שם התצוגה כאן...">
+      <button class="btn btn-g" onclick="sub4()">בדיקת תשובה וסיום התחנה 🏆</button>
+      <div class="fb fb-e" id="err4"></div>
+      <div class="stack"><button class="btn btn-s" onclick="showV4()">🔄 צפייה שנית בסרטון</button></div>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section class="card hidden" id="scr5" style="text-align:center">
+    <span class="pill">🏆 כל הכבוד!</span>
+    <h2>השלמתם את 4 התחנות בהצלחה!</h2>
+    <p class="desc">צוות <strong id="finTeam"></strong>, עמדתם בכל המשימות באקווריום ישראל!</p>
+    <div id="finPhotoBox" class="hidden" style="margin-bottom:14px">
+      <img id="finImg" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:3px solid var(--gold)" alt="תיעוד">
+      <div style="font-size:.8rem;color:var(--muted);margin-top:4px">התיעוד שלכם מהתצוגה הגדולה ביותר</div>
+    </div>
+    <button class="btn btn-g" onclick="resetAll()">🔄 התחלת משחק חדש מהתחלה</button>
+  </section>
+
+  <div class="reset"><button onclick="resetAll()">איפוס נתוני קבוצה והתחלה מחדש</button></div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const KEY='israel_aquarium_race_v6',DUR=180;
+let st={team:'',step:0,v1:false,v2:false,v3:false,v4:false,s1Ok:null,photo2:null,photo4:null,t3End:null};
+let pls={},maxT={1:0,2:0,3:0,4:0},iv={},t3Iv=null,apiReady=false;
+
+(function(){
+  const c=document.getElementById('bubbles');
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div');b.className='bbl';
+    const sz=Math.random()*20+8;
+    b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${Math.random()*9+8}s;animation-delay:${Math.random()*7}s`;
+    c.appendChild(b);
+  }
+})();
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(st))}
+  catch(e){localStorage.setItem(KEY,JSON.stringify({...st,photo2:null,photo4:null}))}
+}
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)st={...st,...JSON.parse(r)}}catch(e){}
+  render();
+}
+
+function onYouTubeIframeAPIReady(){
+  apiReady=true;
+  ensurePlayer(st.step);
+}
+
+function ensurePlayer(n){
+  const vids={1:'6L0zIddx_MM',2:'HByYRMDAYbo',3:'AyYFR_G7tpM',4:'gN1O02P8J7Y'};
+  if(!vids[n]||pls[n]||!apiReady||typeof YT==='undefined'||!YT.Player)return;
+  const originParam=(window.location.protocol.startsWith('http'))?window.location.origin:undefined;
+  pls[n]=new YT.Player('yt'+n,{
+    videoId:vids[n],
+    host:'https://www.youtube.com',
+    playerVars:{
+      rel:0,
+      playsinline:1,
+      controls:1,
+      disablekb:1,
+      origin:originParam
+    },
+    events:{
+      onStateChange:e=>onState(n,e)
+    }
+  });
+}
+
+function onState(n,e){
+  const p=pls[n];if(!p)return;
+  if(e.data===YT.PlayerState.PLAYING){
+    clearInterval(iv[n]);
+    iv[n]=setInterval(()=>{
+      if(!p.getCurrentTime)return;
+      const cur=p.getCurrentTime(),dur=p.getDuration();
+      if(cur>maxT[n]+2.5)p.seekTo(maxT[n],true);
+      else maxT[n]=Math.max(maxT[n],cur);
+      if(dur>0&&cur>=dur-1.2)unlockV(n);
+    },400);
+  }else if(e.data===YT.PlayerState.ENDED){
+    clearInterval(iv[n]);unlockV(n);
+  }else{
+    clearInterval(iv[n]);
+  }
+}
+
+function unlockV(n){
+  st['v'+n]=true;
+  toggle('lck'+n,0);
+  toggle('nxt'+n,1);
+  save();
+}
+
+function pauseAll(){
+  [1,2,3,4].forEach(n=>{if(pls[n]&&pls[n].pauseVideo)pls[n].pauseVideo()});
+}
+
+function render(){
+  [0,1,2,3,4,5].forEach(i=>document.getElementById('scr'+i).classList.add('hidden'));
+  const tb=document.getElementById('teamBadge'),pw=document.getElementById('progWrap');
+  if(st.team){tb.textContent='קבוצה: '+st.team;tb.classList.remove('hidden')}
+  else tb.classList.add('hidden');
+
+  if(st.step===0){
+    document.getElementById('scr0').classList.remove('hidden');
+    pw.style.display='none';
+  }else if(st.step===1){
+    document.getElementById('scr1').classList.remove('hidden');
+    setProg('תחנה 1 מתוך 4','15%');
+    ensurePlayer(1);
+    if(st.v1)unlockV(1);showV1();
+  }else if(st.step===2){
+    document.getElementById('scr2').classList.remove('hidden');
+    setProg('תחנה 2 מתוך 4','40%');
+    ensurePlayer(2);
+    if(st.v2)unlockV(2);showV2();
+  }else if(st.step===3){
+    document.getElementById('scr3').classList.remove('hidden');
+    setProg('תחנה 3 מתוך 4','65%');
+    ensurePlayer(3);
+    if(st.v3)unlockV(3);showV3();
+  }else if(st.step===4){
+    document.getElementById('scr4').classList.remove('hidden');
+    setProg('תחנה 4 מתוך 4','85%');
+    ensurePlayer(4);
+    if(st.v4)unlockV(4);showV4();
+  }else{
+    document.getElementById('scr5').classList.remove('hidden');
+    setProg('הושלם!','100%');
+    document.getElementById('finTeam').textContent=st.team;
+    if(st.photo2){
+      document.getElementById('finImg').src=st.photo2;
+      document.getElementById('finPhotoBox').classList.remove('hidden');
+    }
+  }
+}
+
+function setProg(lbl,pct){
+  document.getElementById('progWrap').style.display='block';
+  document.getElementById('progLbl').textContent=lbl;
+  document.getElementById('progPct').textContent=pct;
+  document.getElementById('progFill').style.width=pct;
+}
+
+function startGame(){
+  const v=document.getElementById('teamIn').value.trim(),e=document.getElementById('err0');
+  if(!v){e.style.display='block';return}
+  e.style.display='none';st.team=v;st.step=1;save();render();
+}
+
+function showV1(){
+  toggle('vBox1',1);toggle('aBox1',0);toggle('vCtrl1',1);toggle('qArea1',0);
+  document.getElementById('t1').textContent='צפו בסרטון וגלו את סוד השושנון';
+  document.getElementById('d1').textContent='צפו בסרטון עד הסוף (ללא דילוג קדימה). השאלה נפתחת בסוף הסרטון.';
+}
+function openQ1(){
+  pauseAll();toggle('vBox1',0);toggle('aBox1',1);toggle('vCtrl1',0);toggle('qArea1',1);
+  document.getElementById('t1').textContent='שאלת תחנה 1: דגי השושנון';
+  document.getElementById('d1').textContent='בחרו את התשובה הנכונה מתוך האפשרויות:';
+}
+function pick1(btn,ok){
+  document.querySelectorAll('#opts1 .opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');st.s1Ok=ok;document.getElementById('err1').style.display='none';
+}
+function sub1(){
+  const e=document.getElementById('err1');
+  if(st.s1Ok===null){e.textContent='אנא בחרו תשובה לפני ההמשך.';e.style.display='block';return}
+  if(!st.s1Ok){e.textContent='לא בדיוק... נסו להיזכר במה שנאמר בסרטון על דגי השושנון ונסו שוב!';e.style.display='block';return}
+  e.style.display='none';st.step=2;save();render();
+}
+
+function showV2(){
+  toggle('vBox2',1);toggle('aBox2',0);toggle('vCtrl2',1);toggle('mArea2',0);
+  document.getElementById('t2').textContent='צפו בסרטון וגלו את המשימה הבאה';
+  document.getElementById('d2').textContent='צפו בסרטון עד הסוף (ללא דילוג קדימה). המשימה נפתחת בסוף הסרטון.';
+}
+function openM2(){
+  pauseAll();toggle('vBox2',0);toggle('aBox2',1);toggle('vCtrl2',0);toggle('mArea2',1);
+  document.getElementById('t2').textContent='משימת תחנה 2: התצוגה הגדולה';
+  document.getElementById('d2').textContent='השלימו את משימת הצילום מול האקווריום המרכזי הגדול:';
+}
+function onPhoto2(ev){
+  const f=ev.target.files[0],e=document.getElementById('err2');
+  if(!f||!f.type.startsWith('image/'))return;
+  const r=new FileReader();
+  r.onload=ev2=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'),sc=Math.min(1,600/img.width);
+      c.width=img.width*sc;c.height=img.height*sc;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+      const d=ctx.getImageData(0,0,c.width,c.height).data;
+      let sum=0,aq=0,cnt=0;
+      for(let i=0;i<d.length;i+=16){
+        const br=(d[i]+d[i+1]+d[i+2])/3;sum+=br;cnt++;
+        if(d[i+2]>=d[i]&&d[i+2]>=20&&br<225)aq++;
+      }
+      const avg=sum/cnt,rat=aq/cnt;
+      if(avg<8){e.textContent='התמונה חשוכה מדי (נראה שהעדשה מכוסה). עמדו מול התצוגה הגדולה וצלמו שוב!';e.style.display='block';return}
+      if(avg>238||rat<0.16){e.textContent='התמונה לא נראית כמו תצוגת האקווריום הגדולה. כוונו את המצלמה אל המים והדגים וצלמו שוב!';e.style.display='block';return}
+      e.style.display='none';
+      st.photo2=c.toDataURL('image/jpeg',0.72);
+      const tm=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('prevImg2').src=st.photo2;
+      document.getElementById('vTag2').textContent='✅ תצוגת האקווריום אומתה בהצלחה! ('+tm+')';
+      document.getElementById('prevWrap2').style.display='block';
+      document.getElementById('done2').classList.remove('hidden');
+    };
+    img.src=ev2.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function sub2(){
+  if(!st.photo2)return;
+  st.step=3;save();render();
+}
+
+function showV3(){
+  clearInterval(t3Iv);toggle('vBox3',1);toggle('aBox3',0);toggle('vCtrl3',1);toggle('mArea3',0);
+  document.getElementById('t3').textContent='צפו בסרטון לפני משימת התצפית';
+  document.getElementById('d3').textContent='צפו בסרטון עד הסוף (ללא דילוג קדימה). המשימה נפתחת בסוף הסרטון.';
+}
+function openM3(){
+  pauseAll();toggle('vBox3',0);toggle('aBox3',1);toggle('vCtrl3',0);toggle('mArea3',1);
+  document.getElementById('t3').textContent='תחנה 3: תצפית הכרישים';
+  document.getElementById('d3').textContent='עקבו אחר הכרישים במשך 3 דקות. בסיום הטיימר ייפתח שדה המענה.';
+  if(!st.t3End){st.t3End=Date.now()+DUR*1000;save()}
+  runT3();
+}
+function runT3(){
+  clearInterval(t3Iv);
+  const tick=()=>{
+    const rem=st.t3End-Date.now();
+    if(rem<=0){
+      clearInterval(t3Iv);
+      document.getElementById('dig3').textContent='00:00';
+      document.getElementById('sub3').textContent='הזמן הסתיים! כעת ניתן לענות על השאלה למטה';
+      document.getElementById('qLock3').classList.add('open');
+      const inp=document.getElementById('ans3'),btn=document.getElementById('btn3');
+      inp.disabled=false;inp.placeholder='הקלידו את תשובתכם כאן...';
+      btn.disabled=false;btn.textContent='בדיקת תשובה וסיום התחנה ✅';
+      return;
+    }
+    const s=Math.ceil(rem/1000);
+    document.getElementById('dig3').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  };
+  tick();t3Iv=setInterval(tick,250);
+}
+function sub3(){
+  const v=document.getElementById('ans3').value.trim().replace(/[.!?,״"']/g,'').replace(/\s+/g,' ');
+  const e=document.getElementById('err3');
+  if(['פעילים יותר','יותר פעילים','יותר'].includes(v)){
+    e.style.display='none';st.step=4;save();render();
+  }else{
+    e.textContent='נסו שנית!';e.style.display='block';
+  }
+}
+
+function showV4(){
+  toggle('vBox4',1);toggle('aBox4',0);toggle('vCtrl4',1);toggle('mArea4',0);
+  document.getElementById('t4').textContent='צפו בסרטון וגלו את התצוגה הבאה';
+  document.getElementById('d4').textContent='צפו בסרטון עד הסוף (ללא דילוג קדימה). המשימה נפתחת בסוף הסרטון.';
+}
+function openM4(){
+  pauseAll();toggle('vBox4',0);toggle('aBox4',1);toggle('vCtrl4',0);toggle('mArea4',1);
+  document.getElementById('t4').textContent='תחנה 4: משימת צילום וזיהוי';
+  document.getElementById('d4').textContent='צלמו את האקווריום שלפניכם וענו איזו תצוגה זו:';
+}
+function onPhoto4(ev){
+  const f=ev.target.files[0],e=document.getElementById('err4');
+  if(!f||!f.type.startsWith('image/'))return;
+  const r=new FileReader();
+  r.onload=ev2=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'),sc=Math.min(1,600/img.width);
+      c.width=img.width*sc;c.height=img.height*sc;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+      e.style.display='none';
+      st.photo4=c.toDataURL('image/jpeg',0.72);
+      const tm=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('prevImg4').src=st.photo4;
+      document.getElementById('vTag4').textContent='✅ צילום האקווריום נשמר בהצלחה! ('+tm+')';
+      document.getElementById('prevWrap4').style.display='block';
+      save();
+    };
+    img.src=ev2.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function sub4(){
+  const e=document.getElementById('err4');
+  if(!st.photo4){
+    e.textContent='יש לצלם תחילה את האקווריום לפני בדיקת התשובה.';
+    e.style.display='block';
+    return;
+  }
+  const v=document.getElementById('ans4').value.trim().replace(/[.!?,״"']/g,'').replace(/\s+/g,' ');
+  if(['כנרת','הכנרת','ים הכנרת'].includes(v)){
+    e.style.display='none';st.step=5;save();render();
+  }else{
+    e.textContent='נסו שוב!';
+    e.style.display='block';
+  }
+}
+
+function toggle(id,show){document.getElementById(id).classList.toggle('hidden',!show)}
+
+function resetAll(){
+  clearInterval(t3Iv);pauseAll();localStorage.removeItem(KEY);maxT={1:0,2:0,3:0,4:0};
+  st={team:'',step:0,v1:false,v2:false,v3:false,v4:false,s1Ok:null,photo2:null,photo4:null,t3End:null};
+  document.getElementById('teamIn').value='';
+  document.getElementById('prevWrap2').style.display='none';
+  document.getElementById('prevWrap4').style.display='none';
+  document.getElementById('done2').classList.add('hidden');
+  const inp=document.getElementById('ans3'),btn=document.getElementById('btn3');
+  inp.value='';inp.disabled=true;inp.placeholder='ממתין לסיום הסטופר...';
+  btn.disabled=true;btn.textContent='🔒 המענה ייפתח בסיום הסטופר';
+  document.getElementById('qLock3').classList.remove('open');
+  document.getElementById('ans4').value='';
+  [1,2,3,4].forEach(n=>{toggle('lck'+n,1);toggle('nxt'+n,0)});
+  document.querySelectorAll('#opts1 .opt').forEach(b=>b.classList.remove('sel'));
+  render();
+}
+
+load();
+</script>
+</body>
+</html>
