@@ -23,17 +23,20 @@
     .bg-bubble { position: absolute; bottom: -40px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), rgba(144,224,239,0.08)); border-radius: 50%; animation: rise linear infinite; }
     @keyframes rise { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 0.7; } 85% { opacity: 0.5; } 100% { transform: translateY(-110vh) scale(1.2); opacity: 0; } }
     .app-container { width: 100%; max-width: 480px; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
-    .header-card { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); border-bottom: 4px solid var(--gold-race); }
+    .header-card { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); border-bottom: 4px solid var(--gold-race); }
     .brand-group { display: flex; align-items: center; gap: 12px; }
-    .logo-svg { width: 46px; height: 46px; flex-shrink: 0; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .logo-trigger { width: 46px; height: 46px; border-radius: 50%; background: #ffffff; border: 2px solid #bae6fd; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; padding: 3px; }
+    .logo-trigger img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
     .brand-titles h1 { font-size: 1.15rem; font-weight: 800; color: var(--ocean-mid); line-height: 1.15; }
     .brand-titles span { font-size: 0.78rem; color: var(--ocean-bright); font-weight: 600; display: block; }
     .team-badge { background: #e0f4ff; color: var(--ocean-mid); padding: 6px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid #bae6fd; }
+    .screen-logo-wrap { text-align: center; margin-bottom: 12px; }
+    .screen-logo-wrap img { max-height: 82px; width: auto; border-radius: 12px; background: #fff; padding: 6px 12px; box-shadow: 0 4px 14px rgba(10, 66, 117, 0.12); border: 1px solid #e0f2fe; }
     .progress-wrapper { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 14px; color: #fff; display: none; }
     .progress-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
     .progress-track { height: 8px; background: rgba(255, 255, 255, 0.25); border-radius: 99px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--aqua-accent), var(--gold-race)); width: 0%; transition: width 0.5s ease; }
-    .main-card { background: var(--surface-white); border-radius: 24px; padding: 22px 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3); animation: fadeIn 0.35s ease; }
+    .main-card { background: var(--surface-white); border-radius: 24px; padding: 22px 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3); animation: fadeIn 0.35s ease; position: relative; overflow: hidden; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .badge-pill { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, var(--gold-race), var(--gold-dark)); color: #1a1200; font-weight: 800; font-size: 0.8rem; padding: 5px 12px; border-radius: 99px; margin-bottom: 10px; }
     h2 { font-size: 1.32rem; color: var(--ocean-deep); margin-bottom: 8px; line-height: 1.3; }
@@ -62,11 +65,13 @@
     .scene-sleep { background: linear-gradient(180deg, #091d36 0%, #051224 70%, #020812 100%); }
     .scene-reef-night { background: linear-gradient(180deg, #020c1b 0%, #061b33 65%, #020914 100%); }
     .scene-coral-hide { background: linear-gradient(180deg, #0096c7 0%, #023e8a 70%, #03045e 100%); }
+    .scene-uv-reef { background: radial-gradient(circle at 50% 20%, #190933 0%, #090314 70%, #030108 100%); }
     .light-rays { position: absolute; inset: 0; background: repeating-linear-gradient(105deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 18px, transparent 18px, transparent 48px); animation: swayRays 6s ease-in-out infinite alternate; pointer-events: none; }
     @keyframes swayRays { from { transform: skewX(-4deg) translateX(-8px); } to { transform: skewX(4deg) translateX(8px); } }
     .seabed { position: absolute; bottom: 0; left: 0; right: 0; height: 24px; background: linear-gradient(180deg, #d4a373, #bc8a5f); border-top-left-radius: 50% 10px; border-top-right-radius: 50% 10px; z-index: 2; }
     .scene-big-tank .seabed, .scene-shark-night .seabed, .scene-sleep .seabed, .scene-reef-night .seabed { background: linear-gradient(180deg, #1e3a52, #0f2336); }
     .scene-kinneret .seabed { background: linear-gradient(180deg, #8d7b68, #6c584c); }
+    .scene-uv-reef .seabed { background: linear-gradient(180deg, #1d1133, #0d061a); }
     .swim-right { position: absolute; animation: swimRight linear infinite; }
     .swim-left { position: absolute; animation: swimLeft linear infinite; }
     @keyframes swimRight { 0% { left: -160px; transform: translateY(0px); } 25% { transform: translateY(-5px); } 50% { transform: translateY(4px); } 75% { transform: translateY(-4px); } 100% { left: calc(100% + 160px); transform: translateY(0px); } }
@@ -76,11 +81,28 @@
     .zzz-float { position: absolute; color: #90e0ef; font-weight: 900; opacity: 0; animation: zzzRise 3s infinite ease-out; }
     @keyframes zzzRise { 0% { transform: translate(0, 0) scale(0.7); opacity: 0; } 25% { opacity: 0.95; } 100% { transform: translate(16px, -36px) scale(1.25); opacity: 0; } }
     .coral-hide-fish { position: absolute; z-index: 2; animation: hideInCoral 6s ease-in-out infinite; }
-    @keyframes hideInCoral {
-      0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
-      35% { transform: translate(var(--hx), var(--hy)) scale(0.45); opacity: 0; }
-      65% { transform: translate(var(--hx), var(--hy)) scale(0.45); opacity: 0; }
-    }
+    @keyframes hideInCoral { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; } 35% { transform: translate(var(--hx), var(--hy)) scale(0.45); opacity: 0; } 65% { transform: translate(var(--hx), var(--hy)) scale(0.45); opacity: 0; } }
+
+    .uv-beam { position: absolute; top: -18px; left: 50%; width: 130px; height: 220px; background: linear-gradient(180deg, rgba(168, 85, 247, 0.75) 0%, rgba(139, 92, 246, 0.28) 65%, rgba(139, 92, 246, 0) 100%); clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%); transform-origin: top center; animation: uvSweep 7s ease-in-out infinite alternate; pointer-events: none; z-index: 4; mix-blend-mode: screen; }
+    .uv-torch-head { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 22px; height: 14px; background: #3b0764; border: 2px solid #c084fc; border-radius: 6px; box-shadow: 0 0 14px #a855f7; z-index: 5; }
+    @keyframes uvSweep { 0% { transform: translateX(-50%) rotate(-32deg); } 50% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(32deg); } }
+    .uv-coral { position: absolute; bottom: 16px; z-index: 2; filter: brightness(0.32) saturate(0.5); transition: filter 0.3s; }
+    .uv-c1 { left: 10%; animation: glowC1 7s ease-in-out infinite alternate; }
+    .uv-c2 { left: 50%; transform: translateX(-50%); animation: glowC2 7s ease-in-out infinite alternate; }
+    .uv-c3 { right: 10%; animation: glowC3 7s ease-in-out infinite alternate; }
+    @keyframes glowC1 { 0%, 28% { filter: brightness(1.45) saturate(1.8) drop-shadow(0 0 14px #22d3ee); } 45%, 100% { filter: brightness(0.28) saturate(0.4); } }
+    @keyframes glowC2 { 0%, 26% { filter: brightness(0.28) saturate(0.4); } 40%, 60% { filter: brightness(1.5) saturate(1.9) drop-shadow(0 0 16px #f43f5e); } 74%, 100% { filter: brightness(0.28) saturate(0.4); } }
+    @keyframes glowC3 { 0%, 58% { filter: brightness(0.28) saturate(0.4); } 72%, 100% { filter: brightness(1.5) saturate(1.9) drop-shadow(0 0 15px #4ade80); } }
+
+    .celebration-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .celeb-item { position: absolute; top: -30px; font-size: 1.35rem; animation: celebFall linear infinite; opacity: 0.9; }
+    @keyframes celebFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(420px) rotate(360deg); opacity: 0; } }
+    .firework-burst { position: absolute; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 -24px 0 #ffb703, 17px -17px 0 #00b4d8, 24px 0 0 #f43f5e, 17px 17px 0 #4ade80, 0 24px 0 #c084fc, -17px 17px 0 #fb923c, -24px 0 0 #38bdf8, -17px -17px 0 #facc15; animation: fwPop 2.4s ease-out infinite; }
+    @keyframes fwPop { 0% { transform: scale(0.1); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+    .glow-win-title { font-size: 1.55rem; font-weight: 900; background: linear-gradient(90deg, #0077b6, #a855f7, #f59e0b, #0077b6); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shineTitle 3.5s linear infinite; margin-bottom: 8px; }
+    @keyframes shineTitle { to { background-position: 200% center; } }
+    .uv-callout-banner { background: linear-gradient(135deg, #2e1065, #4c1d95); color: #f3e8ff; border: 2px solid #c084fc; border-radius: 16px; padding: 14px; font-size: 1.02rem; font-weight: 800; margin: 12px 0; box-shadow: 0 0 20px rgba(168, 85, 247, 0.35); }
+
     .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .option-btn { width: 100%; text-align: right; padding: 13px 16px; background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 0.96rem; font-weight: 700; color: var(--text-dark); cursor: pointer; }
     .option-btn.selected { border-color: var(--ocean-bright); background: #bae6fd; color: var(--ocean-deep); }
@@ -110,13 +132,9 @@
   <div class="app-container">
     <header class="header-card">
       <div class="brand-group">
-        <svg class="logo-svg" id="secretAdminLogo" onclick="handleLogoTap()" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="לוגו אקווריום ישראל">
-          <circle cx="50" cy="50" r="46" fill="#0077B6" />
-          <path d="M18 52C28 32 54 28 72 44C78 38 84 33 88 32C85 42 84 50 88 62C82 60 77 56 72 51C55 68 28 66 18 52Z" fill="#90E0EF" />
-          <path d="M24 51C34 37 54 35 68 47C54 60 34 59 24 51Z" fill="#FFFFFF" />
-          <circle cx="34" cy="48" r="3.5" fill="#041E36" />
-          <path d="M14 68C32 62 52 74 84 68" stroke="#FFB703" stroke-width="4" stroke-linecap="round" />
-        </svg>
+        <div class="logo-trigger" id="secretAdminLogo" onclick="handleLogoTap()" title="אקווריום ישראל">
+          <img src="logo.png" alt="לוגו אקווריום ישראל" />
+        </div>
         <div class="brand-titles">
           <h1>המירוץ לאקווריום</h1>
           <span>אקווריום ישראל • ירושלים</span>
@@ -127,7 +145,7 @@
 
     <div class="progress-wrapper" id="progressWrapper">
       <div class="progress-top">
-        <span id="progressLabel">תחנה 1 מתוך 7</span>
+        <span id="progressLabel">תחנה 1 מתוך 9</span>
         <span id="progressPercent">0%</span>
       </div>
       <div class="progress-track">
@@ -166,6 +184,8 @@
           <button class="btn btn-secondary" onclick="adminJump(5)">תחנה 5</button>
           <button class="btn btn-secondary" onclick="adminJump(6)">תחנה 6</button>
           <button class="btn btn-secondary" onclick="adminJump(7)">תחנה 7</button>
+          <button class="btn btn-secondary" onclick="adminJump(8)">תחנה 8</button>
+          <button class="btn btn-secondary" onclick="adminJump(9)">תחנה 9</button>
           <button class="btn btn-gold" onclick="adminUnlockCurrent()">פתח שלב נוכחי</button>
         </div>
         <div class="btn-stack">
@@ -175,6 +195,7 @@
     </div>
   </div>
 
+  <script src="stations.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
