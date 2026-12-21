@@ -17,157 +17,123 @@
       --text-muted: #4a6b82;
       --success: #10b981;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-    body {
-      background: radial-gradient(circle at 50% 15%, #0b538c 0%, #052c4e 55%, #021324 100%);
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px;
-      position: relative;
-      overflow-x: hidden;
-    }
-    .ambient-ocean { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .side-wave {
-      position: absolute; top: 0; bottom: 0; width: 90px;
-      background: linear-gradient(180deg, rgba(0,180,216,0.18), rgba(144,224,239,0.04), rgba(0,180,216,0.16));
-      filter: blur(12px);
-      animation: sidePulse 5s ease-in-out infinite alternate;
-    }
-    .side-wave.left { left: -20px; }
-    .side-wave.right { right: -20px; animation-delay: 2.5s; }
-    @keyframes sidePulse { 0% { opacity: 0.45; transform: scaleY(1); } 100% { opacity: 0.95; transform: scaleY(1.06); } }
-    .ambient-fish { position: absolute; opacity: 0.16; animation: ambientSwim linear infinite; }
-    @keyframes ambientSwim { 0% { transform: translateX(-120px); } 100% { transform: translateX(calc(100vw + 120px)); } }
-    .bg-bubble {
-      position: absolute; bottom: -30px;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), rgba(144,224,239,0.1));
-      border-radius: 50%;
-      animation: rise linear infinite;
-    }
-    @keyframes rise {
-      0% { transform: translateY(0) scale(0.9); opacity: 0; }
-      20% { opacity: 0.75; }
-      100% { transform: translateY(-108vh) scale(1.25); opacity: 0; }
-    }
-    #fireworksCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
-    .app-container { width: 100%; max-width: 480px; z-index: 2; display: flex; flex-direction: column; gap: 12px; }
-    .header-card {
-      background: rgba(255,255,255,0.96);
-      border-radius: 20px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-      border-bottom: 4px solid var(--gold-race);
-    }
-    .brand-group { display: flex; align-items: center; gap: 10px; }
-    .logo-wrap { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; cursor: pointer; flex-shrink: 0; border: 2px solid #bae6fd; background: #fff; display: flex; align-items: center; justify-content: center; }
-    .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-titles h1 { font-size: 1.12rem; font-weight: 800; color: var(--ocean-mid); }
-    .brand-titles span { font-size: 0.76rem; color: var(--ocean-bright); font-weight: 600; display: block; }
-    .team-badge { background: #e0f4ff; color: var(--ocean-mid); padding: 6px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid #bae6fd; }
-    .progress-wrapper { background: rgba(255,255,255,0.16); backdrop-filter: blur(6px); border-radius: 14px; padding: 9px 14px; color: #fff; display: none; }
-    .progress-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
-    .progress-track { height: 8px; background: rgba(255,255,255,0.25); border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--aqua-accent), var(--gold-race)); width: 0%; transition: width 0.4s ease; }
-    .main-card { background: var(--surface-white); border-radius: 24px; padding: 20px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.32); animation: fadeIn 0.3s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: linear-gradient(180deg, #02182b 0%, #073b66 50%, #0b538c 100%); color: var(--text-dark); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; position: relative; overflow-x: hidden; }
+    .bg-bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-bubble { position: absolute; bottom: -40px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), rgba(144,224,239,0.08)); border-radius: 50%; animation: rise linear infinite; }
+    @keyframes rise { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 0.7; } 85% { opacity: 0.5; } 100% { transform: translateY(-110vh) scale(1.2); opacity: 0; } }
+    .app-container { width: 100%; max-width: 480px; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+    .header-card { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); border-bottom: 4px solid var(--gold-race); }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .logo-trigger { width: 46px; height: 46px; border-radius: 50%; background: #ffffff; border: 2px solid #bae6fd; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; padding: 3px; }
+    .logo-trigger img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .brand-titles h1 { font-size: 1.15rem; font-weight: 800; color: var(--ocean-mid); line-height: 1.15; }
+    .brand-titles span { font-size: 0.78rem; color: var(--ocean-bright); font-weight: 600; display: block; }
+    .team-badge { background: #e0f4ff; color: var(--ocean-mid); padding: 6px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid #bae6fd; }
+    .screen-logo-wrap { text-align: center; margin-bottom: 12px; }
+    .screen-logo-wrap img { max-height: 82px; width: auto; border-radius: 12px; background: #fff; padding: 6px 12px; box-shadow: 0 4px 14px rgba(10, 66, 117, 0.12); border: 1px solid #e0f2fe; }
+    .progress-wrapper { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 14px; color: #fff; display: none; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { height: 8px; background: rgba(255, 255, 255, 0.25); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--aqua-accent), var(--gold-race)); width: 0%; transition: width 0.5s ease; }
+    .main-card { background: var(--surface-white); border-radius: 24px; padding: 22px 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3); animation: fadeIn 0.35s ease; position: relative; overflow: hidden; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .badge-pill { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, var(--gold-race), var(--gold-dark)); color: #1a1200; font-weight: 800; font-size: 0.8rem; padding: 5px 12px; border-radius: 99px; margin-bottom: 10px; }
-    h2 { font-size: 1.28rem; color: var(--ocean-deep); margin-bottom: 8px; line-height: 1.3; }
-    p.desc { font-size: 0.93rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
-    .pinhas-stage { display: flex; flex-direction: column; align-items: center; background: linear-gradient(180deg, #e0f7fa, #f0f9ff); border: 2px solid #7dd3fc; border-radius: 20px; padding: 16px; margin-bottom: 16px; }
-    .speech-bubble { position: relative; background: #fff; border: 2px solid var(--ocean-bright); border-radius: 18px; padding: 14px 16px; font-size: 0.98rem; font-weight: 700; color: var(--ocean-deep); line-height: 1.5; text-align: center; box-shadow: 0 6px 16px rgba(0,119,182,0.14); margin-bottom: 14px; }
-    .speech-bubble::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border-width: 10px 10px 0; border-style: solid; border-color: var(--ocean-bright) transparent transparent; }
-    .pinhas-bob { animation: pinhasFloat 2.6s ease-in-out infinite alternate; }
-    @keyframes pinhasFloat { 0% { transform: translateY(0px) rotate(-2deg); } 100% { transform: translateY(-7px) rotate(2deg); } }
-    .tentacle-sway { transform-origin: 50% 45%; animation: tentacleWave 2.2s ease-in-out infinite alternate; }
-    @keyframes tentacleWave { 0% { transform: rotate(-4deg); } 100% { transform: rotate(4deg); } }
-    .input-group { margin-bottom: 14px; }
+    h2 { font-size: 1.32rem; color: var(--ocean-deep); margin-bottom: 8px; line-height: 1.3; }
+    p.desc { font-size: 0.94rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 16px; }
+    .input-group { margin-bottom: 16px; }
     .input-group label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; color: var(--ocean-mid); }
-    input[type="text"], input[type="password"] { width: 100%; padding: 13px 15px; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 1rem; outline: none; background: #f8fafc; }
-    input:disabled { background: #e2e8f0; color: #64748b; }
-    .btn { width: 100%; padding: 13px 16px; border: none; border-radius: 14px; font-size: 0.98rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.15s; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 14px 16px; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 1rem; outline: none; background: #f8fafc; }
+    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--ocean-bright); background: #fff; }
+    input[type="text"]:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
+    .btn { width: 100%; padding: 14px 18px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.15s, opacity 0.2s; }
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, var(--ocean-bright), var(--ocean-mid)); color: #fff; }
     .btn-gold { background: linear-gradient(135deg, var(--gold-race), var(--gold-dark)); color: #1f1400; }
-    .btn-secondary { background: #e2e8f0; color: var(--text-dark); font-size: 0.88rem; padding: 10px 14px; }
-    .btn-danger { background: #ef4444; color: #fff; }
-    .btn-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
-    .media-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #03192e; margin-bottom: 12px; border: 2px solid #bae6fd; }
-    #videoContainer, #videoContainer iframe, #aquariumStage { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-    .video-shield { position: absolute; inset: 0; z-index: 3; cursor: pointer; }
-    .video-lock-notice { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 9px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; text-align: center; }
-    .aquarium-scene { width: 100%; height: 100%; position: relative; overflow: hidden; }
-    .scene-clownfish { background: linear-gradient(180deg, #0077b6, #023e8a 65%, #03045e); }
-    .scene-big-tank { background: linear-gradient(180deg, #072540, #041526 60%, #020b14); }
-    .scene-shark-night { background: linear-gradient(180deg, #031324, #06213d 65%, #020a14); }
-    .scene-kinneret { background: linear-gradient(180deg, #1b6ca8, #145374 65%, #0b3954); }
-    .scene-sleep { background: linear-gradient(180deg, #091d36, #051224 70%, #020812); }
-    .scene-reef-sharks { background: linear-gradient(180deg, #031120, #051c33 65%, #020912); }
-    .scene-coral-hide { background: linear-gradient(180deg, #006d77, #023e8a 70%, #03045e); }
-    .scene-uv { background: radial-gradient(circle at 50% 35%, #19073b, #09021a 75%, #03000a); }
-    .seabed { position: absolute; bottom: 0; left: 0; right: 0; height: 22px; background: linear-gradient(180deg, #1e3a52, #0f2336); border-top-left-radius: 50% 10px; border-top-right-radius: 50% 10px; }
+    .btn-secondary { background: #e2e8f0; color: var(--text-dark); font-size: 0.9rem; padding: 11px 14px; }
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .media-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #03192e; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); margin-bottom: 12px; border: 2px solid #bae6fd; }
+    .video-box, .media-stage iframe, .aquarium-scene { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    .video-shield { position: absolute; inset: 0; z-index: 3; background: transparent; cursor: pointer; }
+    .video-lock-notice { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; text-align: center; }
+    .aquarium-scene { overflow: hidden; }
+    .scene-clownfish { background: linear-gradient(180deg, #0077b6 0%, #023e8a 65%, #03045e 100%); }
+    .scene-big-tank { background: linear-gradient(180deg, #072540 0%, #041526 60%, #020b14 100%); }
+    .scene-shark-night { background: linear-gradient(180deg, #031324 0%, #06213d 65%, #020a14 100%); }
+    .scene-kinneret { background: linear-gradient(180deg, #1b6ca8 0%, #145374 65%, #0b3954 100%); }
+    .scene-sleep { background: linear-gradient(180deg, #091d36 0%, #051224 70%, #020812 100%); }
+    .scene-reef-night { background: linear-gradient(180deg, #020c1b 0%, #061b33 65%, #020914 100%); }
+    .scene-coral-hide { background: linear-gradient(180deg, #0096c7 0%, #023e8a 70%, #03045e 100%); }
+    .scene-uv-reef { background: radial-gradient(circle at 50% 20%, #190933 0%, #090314 70%, #030108 100%); }
+    .light-rays { position: absolute; inset: 0; background: repeating-linear-gradient(105deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 18px, transparent 18px, transparent 48px); animation: swayRays 6s ease-in-out infinite alternate; pointer-events: none; }
+    @keyframes swayRays { from { transform: skewX(-4deg) translateX(-8px); } to { transform: skewX(4deg) translateX(8px); } }
+    .seabed { position: absolute; bottom: 0; left: 0; right: 0; height: 24px; background: linear-gradient(180deg, #d4a373, #bc8a5f); border-top-left-radius: 50% 10px; border-top-right-radius: 50% 10px; z-index: 2; }
+    .scene-big-tank .seabed, .scene-shark-night .seabed, .scene-sleep .seabed, .scene-reef-night .seabed { background: linear-gradient(180deg, #1e3a52, #0f2336); }
+    .scene-kinneret .seabed { background: linear-gradient(180deg, #8d7b68, #6c584c); }
+    .scene-uv-reef .seabed { background: linear-gradient(180deg, #1d1133, #0d061a); }
     .swim-right { position: absolute; animation: swimRight linear infinite; }
     .swim-left { position: absolute; animation: swimLeft linear infinite; }
-    @keyframes swimRight { 0% { left: -150px; } 100% { left: calc(100% + 150px); } }
-    @keyframes swimLeft { 0% { right: -150px; } 100% { right: calc(100% + 150px); } }
-    .sleep-bob { position: absolute; animation: pinhasFloat 3s ease-in-out infinite alternate; }
+    @keyframes swimRight { 0% { left: -160px; transform: translateY(0px); } 25% { transform: translateY(-5px); } 50% { transform: translateY(4px); } 75% { transform: translateY(-4px); } 100% { left: calc(100% + 160px); transform: translateY(0px); } }
+    @keyframes swimLeft { 0% { right: -160px; transform: translateY(0px); } 25% { transform: translateY(5px); } 50% { transform: translateY(-5px); } 75% { transform: translateY(4px); } 100% { right: calc(100% + 160px); transform: translateY(0px); } }
+    .sleep-bob { position: absolute; animation: sleepFloat 3.2s ease-in-out infinite alternate; }
+    @keyframes sleepFloat { 0% { transform: translateY(0px) rotate(-1deg); } 100% { transform: translateY(5px) rotate(1.5deg); } }
     .zzz-float { position: absolute; color: #90e0ef; font-weight: 900; opacity: 0; animation: zzzRise 3s infinite ease-out; }
-    @keyframes zzzRise { 0% { transform: translate(0,0) scale(0.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(14px,-32px) scale(1.2); opacity: 0; } }
-    .reef-fish-hide { position: absolute; animation: hideAndSeek 6s ease-in-out infinite; }
-    @keyframes hideAndSeek { 0%, 100% { transform: translate(0,0) scale(1); opacity: 1; } 45%, 60% { transform: translate(var(--hx), var(--hy)) scale(0.25); opacity: 0; } }
-    .uv-beam { position: absolute; top: -15%; width: 135px; height: 140%; background: linear-gradient(180deg, rgba(192,132,252,0.75), rgba(147,51,234,0.3) 65%, transparent); clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%); filter: blur(4px); animation: uvSweep 5s ease-in-out infinite alternate; pointer-events: none; z-index: 3; }
-    @keyframes uvSweep { 0% { left: 2%; transform: rotate(-16deg); } 100% { left: 56%; transform: rotate(16deg); } }
-    .uv-coral { position: absolute; bottom: 18px; animation: uvGlowPulse 5s ease-in-out infinite alternate; }
-    @keyframes uvGlowPulse { 0% { filter: brightness(0.45); } 50% { filter: brightness(1.9) drop-shadow(0 0 12px var(--glow)); } 100% { filter: brightness(0.55); } }
-    .options-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
-    .option-btn { width: 100%; text-align: right; padding: 12px 14px; background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 0.94rem; font-weight: 700; color: var(--text-dark); cursor: pointer; }
-    .option-btn.selected { border-color: var(--ocean-bright); background: #bae6fd; }
-    .camera-box { border: 2.5px dashed var(--ocean-bright); background: #f0f9ff; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px; }
-    .photo-preview-wrap { display: none; margin-top: 10px; border-radius: 12px; overflow: hidden; border: 3px solid var(--success); }
-    .photo-preview-wrap img, .photo-preview-wrap video { width: 100%; max-height: 200px; object-fit: cover; display: block; background: #000; }
-    .photo-verified-tag { background: var(--success); color: #fff; font-size: 0.8rem; font-weight: 800; padding: 5px; text-align: center; }
-    .stopwatch-card { background: linear-gradient(135deg, #041e36, #0a365c); color: #fff; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px; border: 2px solid var(--aqua-accent); }
-    .pulse-instruction { display: inline-block; font-size: 0.98rem; font-weight: 800; color: var(--gold-race); padding: 4px 12px; border-radius: 99px; background: rgba(255,183,3,0.16); margin-bottom: 6px; animation: pulseGlow 1.4s infinite alternate; }
-    @keyframes pulseGlow { 0% { opacity: 1; } 100% { opacity: 0.5; } }
-    .timer-digits { font-size: 2.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .locked-question-box { opacity: 0.55; pointer-events: none; }
+    @keyframes zzzRise { 0% { transform: translate(0, 0) scale(0.7); opacity: 0; } 25% { opacity: 0.95; } 100% { transform: translate(16px, -36px) scale(1.25); opacity: 0; } }
+    .coral-hide-fish { position: absolute; z-index: 2; animation: hideInCoral 6s ease-in-out infinite; }
+    @keyframes hideInCoral { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; } 35% { transform: translate(var(--hx), var(--hy)) scale(0.45); opacity: 0; } 65% { transform: translate(var(--hx), var(--hy)) scale(0.45); opacity: 0; } }
+
+    .uv-beam { position: absolute; top: -18px; left: 50%; width: 130px; height: 220px; background: linear-gradient(180deg, rgba(168, 85, 247, 0.75) 0%, rgba(139, 92, 246, 0.28) 65%, rgba(139, 92, 246, 0) 100%); clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%); transform-origin: top center; animation: uvSweep 7s ease-in-out infinite alternate; pointer-events: none; z-index: 4; mix-blend-mode: screen; }
+    .uv-torch-head { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 22px; height: 14px; background: #3b0764; border: 2px solid #c084fc; border-radius: 6px; box-shadow: 0 0 14px #a855f7; z-index: 5; }
+    @keyframes uvSweep { 0% { transform: translateX(-50%) rotate(-32deg); } 50% { transform: translateX(-50%) rotate(0deg); } 100% { transform: translateX(-50%) rotate(32deg); } }
+    .uv-coral { position: absolute; bottom: 16px; z-index: 2; filter: brightness(0.32) saturate(0.5); transition: filter 0.3s; }
+    .uv-c1 { left: 10%; animation: glowC1 7s ease-in-out infinite alternate; }
+    .uv-c2 { left: 50%; transform: translateX(-50%); animation: glowC2 7s ease-in-out infinite alternate; }
+    .uv-c3 { right: 10%; animation: glowC3 7s ease-in-out infinite alternate; }
+    @keyframes glowC1 { 0%, 28% { filter: brightness(1.45) saturate(1.8) drop-shadow(0 0 14px #22d3ee); } 45%, 100% { filter: brightness(0.28) saturate(0.4); } }
+    @keyframes glowC2 { 0%, 26% { filter: brightness(0.28) saturate(0.4); } 40%, 60% { filter: brightness(1.5) saturate(1.9) drop-shadow(0 0 16px #f43f5e); } 74%, 100% { filter: brightness(0.28) saturate(0.4); } }
+    @keyframes glowC3 { 0%, 58% { filter: brightness(0.28) saturate(0.4); } 72%, 100% { filter: brightness(1.5) saturate(1.9) drop-shadow(0 0 15px #4ade80); } }
+
+    .celebration-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .celeb-item { position: absolute; top: -30px; font-size: 1.35rem; animation: celebFall linear infinite; opacity: 0.9; }
+    @keyframes celebFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(420px) rotate(360deg); opacity: 0; } }
+    .firework-burst { position: absolute; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 -24px 0 #ffb703, 17px -17px 0 #00b4d8, 24px 0 0 #f43f5e, 17px 17px 0 #4ade80, 0 24px 0 #c084fc, -17px 17px 0 #fb923c, -24px 0 0 #38bdf8, -17px -17px 0 #facc15; animation: fwPop 2.4s ease-out infinite; }
+    @keyframes fwPop { 0% { transform: scale(0.1); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+    .glow-win-title { font-size: 1.55rem; font-weight: 900; background: linear-gradient(90deg, #0077b6, #a855f7, #f59e0b, #0077b6); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shineTitle 3.5s linear infinite; margin-bottom: 8px; }
+    @keyframes shineTitle { to { background-position: 200% center; } }
+    .uv-callout-banner { background: linear-gradient(135deg, #2e1065, #4c1d95); color: #f3e8ff; border: 2px solid #c084fc; border-radius: 16px; padding: 14px; font-size: 1.02rem; font-weight: 800; margin: 12px 0; box-shadow: 0 0 20px rgba(168, 85, 247, 0.35); }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .option-btn { width: 100%; text-align: right; padding: 13px 16px; background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 0.96rem; font-weight: 700; color: var(--text-dark); cursor: pointer; }
+    .option-btn.selected { border-color: var(--ocean-bright); background: #bae6fd; color: var(--ocean-deep); }
+    .camera-box { border: 2.5px dashed var(--ocean-bright); background: #f0f9ff; border-radius: 18px; padding: 18px 14px; text-align: center; margin-bottom: 14px; }
+    .photo-preview-wrap { display: none; margin-top: 12px; border-radius: 14px; overflow: hidden; border: 3px solid var(--success); }
+    .photo-preview-wrap img, .photo-preview-wrap video { width: 100%; max-height: 220px; object-fit: cover; display: block; background: #000; }
+    .photo-verified-tag { background: var(--success); color: #fff; font-size: 0.82rem; font-weight: 800; padding: 6px; text-align: center; }
+    .stopwatch-card { background: linear-gradient(135deg, #041e36, #0a365c); color: #fff; border-radius: 18px; padding: 16px; text-align: center; margin-bottom: 14px; border: 2px solid var(--aqua-accent); }
+    .pulse-instruction { display: inline-block; font-size: 1.02rem; font-weight: 800; color: var(--gold-race); background: rgba(255, 183, 3, 0.15); border: 1px solid rgba(255, 183, 3, 0.45); padding: 6px 14px; border-radius: 99px; margin-bottom: 8px; animation: pulseGlow 1.5s infinite ease-in-out; }
+    @keyframes pulseGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.04); } }
+    .timer-digits { font-size: 2.4rem; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 2px; color: #fff; }
+    .timer-sub { font-size: 0.82rem; color: #90e0ef; }
+    .locked-question-box { opacity: 0.55; pointer-events: none; transition: opacity 0.4s ease; }
     .locked-question-box.unlocked { opacity: 1; pointer-events: auto; }
-    .feedback-box { padding: 11px 13px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; margin-top: 10px; display: none; }
+    .feedback-box { padding: 12px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; margin-top: 12px; display: none; }
     .feedback-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .live-board { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 12px; margin-top: 14px; }
-    .live-board h4 { font-size: 0.9rem; color: var(--ocean-mid); margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .board-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; font-size: 0.84rem; }
-    .board-row:last-child { border-bottom: none; }
-    .board-row.me { background: #e0f2fe; border-radius: 8px; font-weight: 800; }
-    .rank-banner { background: linear-gradient(135deg, #fef08a, #fde047); border: 2px solid #eab308; color: #713f12; padding: 12px; border-radius: 16px; font-size: 1.15rem; font-weight: 900; margin: 12px 0; }
-    .glow-finish-title { font-size: 1.55rem; font-weight: 900; color: var(--ocean-deep); text-shadow: 0 0 14px rgba(255,183,3,0.75); margin: 8px 0; }
-    .uv-hint-box { background: #2e1065; color: #f3e8ff; border: 2px solid #a855f7; border-radius: 14px; padding: 12px; font-weight: 800; font-size: 0.95rem; margin: 10px 0; box-shadow: 0 0 18px rgba(168,85,247,0.45); }
-    .admin-modal-overlay { position: fixed; inset: 0; background: rgba(2,16,30,0.84); z-index: 99; display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .admin-modal { background: #fff; border-radius: 22px; padding: 18px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
-    .admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-    .hidden-reset-zone { text-align: center; margin-top: 28px; opacity: 0.25; }
-    .hidden-reset-zone button { background: none; border: none; color: #94a3b8; font-size: 0.7rem; cursor: pointer; }
+    .admin-modal-overlay { position: fixed; inset: 0; background: rgba(2, 16, 30, 0.82); z-index: 99; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .admin-modal { background: #fff; border-radius: 22px; padding: 22px; width: 100%; max-width: 380px; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .reset-link { text-align: center; margin-top: 16px; }
+    .reset-link button { background: none; border: none; color: rgba(255, 255, 255, 0.75); font-size: 0.78rem; text-decoration: underline; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <canvas id="fireworksCanvas" class="hidden"></canvas>
-  <div class="ambient-ocean" id="ambientOcean">
-    <div class="side-wave left"></div>
-    <div class="side-wave right"></div>
-  </div>
-
+  <div class="bg-bubbles" id="bgBubbles"></div>
   <div class="app-container">
     <header class="header-card">
       <div class="brand-group">
-        <div class="logo-wrap" onclick="handleLogoTap()">
-          <img src="logo.png" alt="אקווריום ישראל" onerror="this.style.display='none'" />
+        <div class="logo-trigger" id="secretAdminLogo" onclick="handleLogoTap()" title="אקווריום ישראל">
+          <img src="logo.png" alt="לוגו אקווריום ישראל" />
         </div>
         <div class="brand-titles">
           <h1>המירוץ לאקווריום</h1>
@@ -182,103 +148,21 @@
         <span id="progressLabel">תחנה 1 מתוך 9</span>
         <span id="progressPercent">0%</span>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
     </div>
 
-    <section class="main-card" id="screenPinhasIntro">
-      <div style="text-align:center; margin-bottom:8px;">
-        <img src="logo.png" alt="אקווריום ישראל" style="height:44px;" onerror="this.style.display='none'" />
-      </div>
-      <div class="pinhas-stage">
-        <div class="speech-bubble">
-          שלום, אני פנחס התמנון ואני המדריך שלכם היום.<br/>
-          אתם תשלחו אליי את התמונות והתשובות שלכם.
-        </div>
-        <div id="pinhasIntroSlot"></div>
-      </div>
-      <button class="btn btn-gold" onclick="goToTeamSetup()">קדימה, בואו נתחיל! 🐙</button>
-    </section>
+    <main id="appRoot"></main>
 
-    <section class="main-card hidden" id="screenStart">
-      <div class="badge-pill">🏁 הזנקת המירוץ</div>
-      <h2>הזינו את שם הקבוצה שלכם</h2>
-      <p class="desc">בחרו שם מנצח לקבוצה וצאו לדרך בין תצוגות האקווריום!</p>
-      <div class="input-group">
-        <label for="teamNameInput">שם הקבוצה:</label>
-        <input type="text" id="teamNameInput" placeholder="לדוגמה: הכרישים של ירושלים" maxlength="28" />
-      </div>
-      <button class="btn btn-gold" onclick="startGame()">צאו לדרך! 🚀</button>
-      <div class="feedback-box feedback-error" id="startError">יש להזין שם קבוצה כדי להתחיל.</div>
-    </section>
-
-    <section class="main-card hidden" id="screenStation">
-      <div class="badge-pill" id="stBadge"></div>
-      <h2 id="stTitle"></h2>
-      <p class="desc" id="stDesc"></p>
-
-      <div class="media-stage">
-        <div id="videoContainer">
-          <div class="video-shield" onclick="togglePlay()"></div>
-          <div id="ytPlayerMount"></div>
-        </div>
-        <div id="aquariumStage" class="hidden"></div>
-      </div>
-
-      <div id="videoControlsArea" class="btn-stack">
-        <button class="btn btn-primary" id="playPauseBtn" onclick="togglePlay()">▶️ הפעלה / השהיה</button>
-        <div class="video-lock-notice" id="videoLockNotice">🔒 המשימה נפתחת בסוף הסרטון</div>
-        <button class="btn btn-gold hidden" id="openTaskBtn" onclick="openStationTask()"></button>
-      </div>
-
-      <div id="taskArea" class="hidden"></div>
-      <div class="feedback-box feedback-error" id="stationError"></div>
-
-      <div class="live-board" id="stationLiveBoard">
-        <h4><span>📊 טבלת הקבוצות החיה</span><span style="font-size:0.75rem; color:#64748b;">מתעדכן אוטומטית</span></h4>
-        <div id="stationBoardRows">טוען נתונים...</div>
-      </div>
-    </section>
-
-    <section class="main-card hidden" id="screenFinish" style="text-align:center;">
-      <div style="margin-bottom:6px;">
-        <img src="logo.png" alt="אקווריום ישראל" style="height:46px;" onerror="this.style.display='none'" />
-      </div>
-      <div class="badge-pill">👑🏆 סיום המירוץ 🏆👑</div>
-      <div class="glow-finish-title">כל הכבוד! סיימתם את המרוץ!</div>
-      <p class="desc" style="margin-bottom:6px;">צוות <strong id="finishTeamName"></strong>, השלמתם בהצלחה את כל 9 התחנות!</p>
-      <div class="rank-banner" id="finishRankBanner">מחשב את המיקום שלכם...</div>
-      <div class="uv-hint-box">🔦 האירו עם הפנסים שקיבלתם על תצוגת האלמוגים!</div>
-
-      <div class="pinhas-stage" style="margin-top:12px;">
-        <div class="speech-bubble" style="font-size:1.15rem;">כל הכבוד! 🎉</div>
-        <div id="pinhasFinishSlot"></div>
-      </div>
-
-      <div class="live-board" style="text-align:right;">
-        <h4><span>🏆 דירוג המירוץ החי</span></h4>
-        <div id="finishBoardRows"></div>
-      </div>
-    </section>
-
-    <div class="hidden-reset-zone">
-      <button onclick="askResetConfirm()">איפוס נתוני קבוצה</button>
-    </div>
-  </div>
-
-  <div class="admin-modal-overlay hidden" id="resetConfirmModal">
-    <div class="admin-modal" style="text-align:center;">
-      <h3 style="color:var(--ocean-deep); margin-bottom:10px;">⚠️ איפוס נתונים</h3>
-      <p style="font-size:0.98rem; font-weight:700; margin-bottom:16px;">האם אתה בטוח?</p>
-      <div style="display:flex; gap:10px;">
-        <button class="btn btn-danger" onclick="confirmResetYes()">כן</button>
-        <button class="btn btn-secondary" onclick="closeResetConfirm()">לא</button>
-      </div>
+    <div class="reset-link">
+      <button onclick="resetRace()">איפוס נתוני קבוצה והתחלה מחדש</button>
     </div>
   </div>
 
   <div class="admin-modal-overlay hidden" id="adminModalOverlay">
     <div class="admin-modal">
-      <h3 style="color:var(--ocean-deep); margin-bottom:8px;">🔐 לוח בקרה ומנהלים</h3>
+      <h3 style="color:var(--ocean-deep); margin-bottom:8px;">🔐 גישת מנהלים</h3>
       <div id="adminLoginView">
         <div class="input-group">
           <label for="adminCodeInput">הזינו קוד מנהל:</label>
@@ -291,7 +175,7 @@
         <div class="feedback-box feedback-error" id="adminError">קוד שגוי</div>
       </div>
       <div id="adminControlsView" class="hidden">
-        <p style="font-size:0.85rem; font-weight:700; color:var(--ocean-mid);">קפיצה מהירה לתחנה:</p>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:8px;">מצב מנהל פעיל — כל הסרטונים פתוחים:</p>
         <div class="admin-grid">
           <button class="btn btn-secondary" onclick="adminJump(1)">תחנה 1</button>
           <button class="btn btn-secondary" onclick="adminJump(2)">תחנה 2</button>
@@ -302,15 +186,7 @@
           <button class="btn btn-secondary" onclick="adminJump(7)">תחנה 7</button>
           <button class="btn btn-secondary" onclick="adminJump(8)">תחנה 8</button>
           <button class="btn btn-secondary" onclick="adminJump(9)">תחנה 9</button>
-        </div>
-        <div class="btn-stack">
-          <button class="btn btn-gold" onclick="adminUnlockCurrent()">🔓 פתח נעילה נוכחית</button>
-          <button class="btn btn-secondary" onclick="syncSheet('get')">🔄 רענן טבלת קבוצות</button>
-          <button class="btn btn-danger" onclick="adminResetSheetAll()">🗑️ איפוס כל הטבלה בענן</button>
-        </div>
-        <div class="live-board" style="margin-top:12px;">
-          <h4><span>📋 כל הקבוצות הפעילות</span></h4>
-          <div id="adminTeamsList">טוען...</div>
+          <button class="btn btn-gold" onclick="adminUnlockCurrent()">פתח שלב נוכחי</button>
         </div>
         <div class="btn-stack">
           <button class="btn btn-primary" onclick="closeAdminModal()">סגירה</button>
@@ -319,22 +195,7 @@
     </div>
   </div>
 
-  <script>
-    const ytApiTag = document.createElement('script');
-    ytApiTag.src = 'https://www.' + 'youtube.com' + '/iframe_api';
-    document.head.appendChild(ytApiTag);
-
-    Promise.all([
-      fetch('part1.txt?v=' + Date.now()).then(r => r.text()),
-      fetch('part2.txt?v=' + Date.now()).then(r => r.text()),
-      fetch('part3.txt?v=' + Date.now()).then(r => r.text())
-    ]).then(parts => {
-      const s = document.createElement('script');
-      s.textContent = parts.join('\n');
-      document.body.appendChild(s);
-    }).catch(err => {
-      alert('שגיאה בטעינת קבצי המשחק: ' + err);
-    });
-  </script>
+  <script src="stations.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
