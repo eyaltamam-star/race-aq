@@ -1,0 +1,260 @@
+const STATIONS = [
+  {
+    id: 1,
+    badge: "📍 תחנה 1: שונית האלמוגים",
+    title: "צפו בסרטון וגלו את סוד השושנון",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "6L0zIddx_MM",
+    btnText: "מעבר למשימה ולשאלה 🐠",
+    type: "photo_and_mcq",
+    photoPrompt: "צלמו את דגי השושנון!",
+    photoSub: "כוונו את המצלמה אל התצוגה הכחולה וצלמו את דגי השושנון.",
+    question: "מה הסיבה להתנהגות של דגי השושנון (נמו)?",
+    options: [
+      { text: "מכיוון שהמים באקווריום קרים מדי עבורם", correct: false },
+      { text: "מכיוון שאין להם שושנה", correct: true },
+      { text: "מכיוון שהם מחפשים מזון בקרקעית החולית", correct: false },
+      { text: "מכיוון שהם מפחדים מדגי האלמוגים האחרים", correct: false }
+    ],
+    sceneHtml: `
+      <div class="aquarium-scene scene-clownfish">
+        <div class="swim-right" style="top:24%; animation-duration:9s;">
+          <svg width="74" height="42" viewBox="0 0 80 46">
+            <path d="M18 23 C28 8, 52 8, 64 23 C52 38, 28 38, 18 23 Z" fill="#ff6b00"/>
+            <path d="M18 23 L6 12 L8 34 Z" fill="#ff6b00"/>
+            <path d="M33 11 Q36 23 33 35 L39 35 Q42 23 39 11 Z" fill="#fff"/>
+            <path d="M49 13 Q52 23 49 33 L54 33 Q57 23 54 13 Z" fill="#fff"/>
+            <circle cx="57" cy="20" r="2.5" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="swim-left" style="top:54%; animation-duration:11s; animation-delay:1.5s;">
+          <svg width="62" height="36" viewBox="0 0 80 46" style="transform:scaleX(-1);">
+            <path d="M18 23 C28 8, 52 8, 64 23 C52 38, 28 38, 18 23 Z" fill="#ff7b00"/>
+            <path d="M18 23 L6 12 L8 34 Z" fill="#ff7b00"/>
+            <path d="M33 11 Q36 23 33 35 L39 35 Q42 23 39 11 Z" fill="#fff"/>
+            <circle cx="57" cy="20" r="2.5" fill="#0f172a"/>
+          </svg>
+        </div>
+        <svg style="position:absolute; bottom:16px; right:18px;" width="58" height="44" viewBox="0 0 60 45">
+          <path d="M10 45 Q5 20 14 10 Q18 25 22 45" fill="#f472b6"/>
+          <path d="M20 45 Q22 14 30 6 Q34 24 34 45" fill="#ec4899"/>
+          <path d="M32 45 Q40 16 48 12 Q46 28 46 45" fill="#db2777"/>
+        </svg>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 2,
+    badge: "📍 תחנה 2: התצוגה המרכזית",
+    title: "צפו בסרטון וגלו את המשימה הבאה",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "HByYRMDAYbo",
+    btnText: "מעבר למשימת הצילום 📸",
+    type: "photo_only",
+    photoPrompt: "צלמו את התצוגה הגדולה ביותר באקווריום!",
+    photoSub: "עמדו מול האקווריום המרכזי הגדול וצלמו את המים והדגים.",
+    sceneHtml: `
+      <div class="aquarium-scene scene-big-tank">
+        <div class="swim-right" style="top:16%; animation-duration:12s;">
+          <svg width="115" height="48" viewBox="0 0 130 54">
+            <path d="M18 28 C38 14, 82 14, 114 27 C92 38, 45 38, 18 28 Z" fill="#64748b"/>
+            <path d="M58 17 L68 3 L78 18 Z" fill="#475569"/>
+            <path d="M22 28 L4 12 L12 28 L5 42 Z" fill="#475569"/>
+            <circle cx="104" cy="24" r="2" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="swim-left" style="top:52%; animation-duration:10.5s; animation-delay:1s;">
+          <svg width="115" height="44" viewBox="0 0 130 48">
+            <path d="M84 24 Q108 20 126 25" stroke="#7c8ea3" stroke-width="2.5" fill="none"/>
+            <path d="M14 24 C32 7, 66 7, 88 24 C66 41, 32 41, 14 24 Z" fill="#64748b"/>
+            <circle cx="28" cy="20" r="2" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 3,
+    badge: "📍 תחנה 3: תצפית כרישים",
+    title: "צפו בסרטון לפני משימת התצפית",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "AyYFR_G7tpM",
+    btnText: "התחלת תצפית כרישים (3 דקות) ⏱️",
+    type: "timer_text",
+    timerSec: 180,
+    timerBanner: "🦈 עקבו אחר תנועת הכרישים",
+    question: "הכרישים פעילים יותר או פחות בלילה?",
+    validAnswers: ["פעילים יותר", "יותר פעילים", "יותר"],
+    wrongMsg: "נסו שנית!",
+    sceneHtml: `
+      <div class="aquarium-scene scene-shark-night">
+        <div class="swim-right" style="top:28%; animation-duration:9.5s;">
+          <svg width="150" height="64" viewBox="0 0 150 64">
+            <path d="M20 34 C46 14, 98 14, 134 32 C108 46, 52 46, 20 34 Z" fill="#475569"/>
+            <path d="M68 19 L80 2 L92 20 Z" fill="#334155"/>
+            <path d="M24 34 L4 14 L14 34 L6 52 Z" fill="#334155"/>
+            <circle cx="123" cy="28" r="2.5" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 4,
+    badge: "📍 תחנה 4: מים מתוקים",
+    title: "צפו בסרטון וגלו את התצוגה",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "gN1O02P8J7Y",
+    btnText: "מעבר למשימת הצילום והשאלה 📸",
+    type: "photo_and_text",
+    photoPrompt: "צלמו את האקווריום!",
+    photoSub: "צלמו את תצוגת המים המתוקים שלפניכם.",
+    question: "איזו תצוגה זו?",
+    validAnswers: ["כנרת", "הכנרת", "ים הכנרת", "כינרת", "הכינרת", "ים הכינרת"],
+    wrongMsg: "נסו שוב!",
+    sceneHtml: `
+      <div class="aquarium-scene scene-kinneret">
+        <div class="swim-right" style="top:25%; animation-duration:9s;">
+          <svg width="88" height="48" viewBox="0 0 90 50">
+            <path d="M18 25 C32 8, 62 8, 78 25 C62 42, 32 42, 18 25 Z" fill="#52796f"/>
+            <path d="M18 25 L5 13 L8 37 Z" fill="#354f52"/>
+            <circle cx="69" cy="21" r="2.5" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="swim-left" style="top:56%; animation-duration:11s; animation-delay:1s;">
+          <svg width="110" height="44" viewBox="0 0 115 46">
+            <path d="M16 23 C36 12, 76 13, 102 22 C82 32, 38 33, 16 23 Z" fill="#4a5759"/>
+            <path d="M16 23 Q8 14 2 12 M16 25 Q6 26 1 30" stroke="#cbd5e1" stroke-width="2" fill="none"/>
+            <circle cx="24" cy="20" r="2" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 5,
+    badge: "📍 תחנה 5: מנוחת הדגים",
+    title: "צפו בסרטון לפני משימת הווידאו",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "9AMba-oe_KI",
+    btnText: "מעבר למשימת צילום הווידאו 🎥",
+    type: "video_20s",
+    sceneHtml: `
+      <div class="aquarium-scene scene-sleep">
+        <div class="sleep-bob" style="top:22%; right:16%;">
+          <span class="zzz-float" style="top:-12px; right:10px; font-size:0.9rem;">Z</span>
+          <span class="zzz-float" style="top:-24px; right:22px; font-size:1.2rem; animation-delay:0.9s;">z</span>
+          <span class="zzz-float" style="top:-36px; right:34px; font-size:1.45rem; animation-delay:1.8s;">Z</span>
+          <svg width="88" height="48" viewBox="0 0 90 50">
+            <path d="M18 25 C32 8, 62 8, 78 25 C62 42, 32 42, 18 25 Z" fill="#52796f"/>
+            <path d="M18 25 L5 13 L8 37 Z" fill="#354f52"/>
+            <path d="M64 21 Q68 24 72 21" stroke="#0f172a" stroke-width="2.2" fill="none"/>
+          </svg>
+        </div>
+        <div class="sleep-bob" style="bottom:22px; left:14%; animation-delay:1.2s;">
+          <span class="zzz-float" style="top:-10px; left:14px; font-size:0.95rem; animation-delay:0.4s;">Z</span>
+          <span class="zzz-float" style="top:-24px; left:28px; font-size:1.25rem; animation-delay:1.3s;">z</span>
+          <svg width="115" height="44" viewBox="0 0 115 46">
+            <path d="M16 23 C36 12, 76 13, 102 22 C82 32, 38 33, 16 23 Z" fill="#4a5759"/>
+            <path d="M16 23 Q8 14 2 12 M16 25 Q6 26 1 30" stroke="#cbd5e1" stroke-width="2" fill="none"/>
+            <path d="M21 20 Q25 23 29 20" stroke="#0f172a" stroke-width="2.2" fill="none"/>
+          </svg>
+        </div>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 6,
+    badge: "📍 תחנה 6: כרישי השונית",
+    title: "צפו בסרטון והמשיכו לתצוגה",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "I5dj-ZEdEh0",
+    btnText: "מעבר לתצוגה עם 5 כרישים 🦈",
+    type: "photo_only",
+    photoPrompt: "צלמו את אקווריום הכרישים!",
+    photoSub: "צלמו את התצוגה עם 5 הכרישים שלפניכם.",
+    sceneHtml: `
+      <div class="aquarium-scene scene-reef-sharks">
+        <div class="swim-right" style="top:12%; animation-duration:8.5s;">
+          <svg width="96" height="40" viewBox="0 0 110 46"><path d="M14 24 C34 10, 74 10, 98 23 C76 34, 38 34, 14 24 Z" fill="#64748b"/><path d="M52 13 L60 2 L68 14 Z" fill="#0f172a"/><path d="M16 24 L3 11 L10 24 L4 36 Z" fill="#0f172a"/></svg>
+        </div>
+        <div class="swim-left" style="top:28%; animation-duration:10s; animation-delay:1s;">
+          <svg width="92" height="38" viewBox="0 0 110 46" style="transform:scaleX(-1);"><path d="M14 24 C34 10, 74 10, 98 23 C76 34, 38 34, 14 24 Z" fill="#64748b"/><path d="M52 13 L60 2 L68 14 Z" fill="#0f172a"/><path d="M16 24 L3 11 L10 24 L4 36 Z" fill="#0f172a"/></svg>
+        </div>
+        <div class="swim-right" style="top:44%; animation-duration:9.5s; animation-delay:2.2s;">
+          <svg width="88" height="36" viewBox="0 0 110 46"><path d="M14 24 C34 10, 74 10, 98 23 C76 34, 38 34, 14 24 Z" fill="#64748b"/><path d="M52 13 L60 2 L68 14 Z" fill="#0f172a"/></svg>
+        </div>
+        <div class="swim-left" style="top:60%; animation-duration:12s; animation-delay:0.5s;">
+          <svg width="118" height="42" viewBox="0 0 130 46" style="transform:scaleX(-1);"><path d="M4 26 Q34 22 64 25" stroke="#d97706" stroke-width="5" fill="none"/><path d="M56 24 C74 12, 104 12, 122 24 C104 35, 74 35, 56 24 Z" fill="#eab308"/><circle cx="80" cy="21" r="2.2" fill="#451a03"/><circle cx="94" cy="24" r="2.2" fill="#451a03"/></svg>
+        </div>
+        <div class="swim-right" style="top:73%; animation-duration:13s; animation-delay:3s;">
+          <svg width="114" height="40" viewBox="0 0 130 46"><path d="M4 26 Q34 22 64 25" stroke="#d97706" stroke-width="5" fill="none"/><path d="M56 24 C74 12, 104 12, 122 24 C104 35, 74 35, 56 24 Z" fill="#f59e0b"/><circle cx="82" cy="22" r="2.2" fill="#451a03"/><circle cx="96" cy="20" r="2.2" fill="#451a03"/></svg>
+        </div>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 7,
+    badge: "📍 תחנה 7: מסתורי השונית",
+    title: "צפו בסרטון והתכוננו לספירה",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "iazqz5Bta6A",
+    btnText: "התחלת ספירת הדגים (30 שניות) ⏱️",
+    type: "timer_number",
+    timerSec: 30,
+    timerBanner: "🐠 חפשו וספרו את הדגים באלמוגים!",
+    question: "כמה דגים מצאתם?",
+    wrongMsg: "כתבו את מספר הדגים!",
+    sceneHtml: `
+      <div class="aquarium-scene scene-coral-hide">
+        <div class="reef-fish-hide" style="top:22%; left:18%; --hx:70px; --hy:45px;"><svg width="36" height="22" viewBox="0 0 40 24"><path d="M8 12 C15 4, 28 4, 36 12 C28 20, 15 20, 8 12 Z" fill="#fbbf24"/><path d="M8 12 L2 6 L2 18 Z" fill="#f59e0b"/></svg></div>
+        <div class="reef-fish-hide" style="top:24%; right:20%; --hx:-70px; --hy:45px; animation-delay:1.2s;"><svg width="36" height="22" viewBox="0 0 40 24" style="transform:scaleX(-1);"><path d="M8 12 C15 4, 28 4, 36 12 C28 20, 15 20, 8 12 Z" fill="#38bdf8"/><path d="M8 12 L2 6 L2 18 Z" fill="#0284c7"/></svg></div>
+        <div class="reef-fish-hide" style="top:46%; left:14%; --hx:85px; --hy:15px; animation-delay:2.4s;"><svg width="34" height="20" viewBox="0 0 40 24"><path d="M8 12 C15 4, 28 4, 36 12 C28 20, 15 20, 8 12 Z" fill="#fb7185"/><path d="M8 12 L2 6 L2 18 Z" fill="#e11d48"/></svg></div>
+        <svg style="position:absolute; bottom:16px; left:50%; transform:translateX(-50%); z-index:2;" width="110" height="76" viewBox="0 0 110 76">
+          <path d="M35 76 Q25 45 15 30 Q28 32 36 52 Q36 25 48 10 Q55 32 54 52 Q64 22 76 14 Q74 38 68 54 Q82 34 94 30 Q84 52 75 76 Z" fill="#f43f5e"/>
+        </svg>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 8,
+    badge: "📍 תחנה 8: גן האלמוגים",
+    title: "צפו בסרטון וגלו את סוד האלמוג",
+    desc: "הפעילו את הסרטון וצפו בו עד סופו.",
+    videoId: "u6GG8VP50qg",
+    btnText: "מעבר למשימת הצילום והשאלה 📸",
+    type: "photo_and_mcq",
+    photoPrompt: "צלמו את אקווריום האלמוגים החשוך!",
+    photoSub: "כוונו את המצלמה אל תצוגת האלמוגים וצלמו תמונה.",
+    question: "מי מהבאים הוא בעל חיים?",
+    options: [
+      { text: "חסה", correct: false },
+      { text: "מספריים", correct: false },
+      { text: "אלמוג", correct: true },
+      { text: "משרוקית", correct: false }
+    ],
+    sceneHtml: `
+      <div class="aquarium-scene scene-uv">
+        <svg style="position:absolute; bottom:18px; left:22%;" width="74" height="62" viewBox="0 0 80 65"><path d="M22 65 Q12 35 8 20 Q22 25 30 45 Q35 15 45 8 Q50 32 48 48 Q62 24 72 22 Q62 45 56 65 Z" fill="#22d3ee"/></svg>
+        <svg style="position:absolute; bottom:18px; right:22%;" width="74" height="62" viewBox="0 0 80 65"><path d="M20 65 Q15 30 28 14 Q38 32 40 48 Q52 16 64 16 Q60 42 54 65 Z" fill="#f472b6"/></svg>
+        <div class="seabed"></div>
+      </div>`
+  },
+  {
+    id: 9,
+    badge: "📍 תחנה 9: קסם האור האולטרה-סגול",
+    title: "צפו בסרטון הסיום של המירוץ!",
+    desc: "הפעילו את הסרטון האחרון וצפו בו עד סופו.",
+    videoId: "MIkgEBRPDRU",
+    btnText: "סיום המירוץ וקבלת ההפתעה! 🏆",
+    type: "final_uv",
+    sceneHtml: `
+      <div class="aquarium-scene scene-uv">
+        <div class="uv-beam"></div>
+        <svg class="uv-coral" style="left:12%; --glow:#22d3ee;" width="68" height="58" viewBox="0 0 80 65"><path d="M22 65 Q12 35 8 20 Q22 25 30 45 Q35 15 45 8 Q50 32 48 48 Q62 24 72 22 Q62 45 56 65 Z" fill="#22d3ee"/></svg>
+        <svg class="uv-coral" style="left:42%; --glow:#a3e635; animation-delay:1.5s;" width="72" height="64" viewBox="0 0 80 65"><path d="M20 65 Q15 30 28 14 Q38 32 40 48 Q52 16 64 16 Q60 42 54 65 Z" fill="#a3e635"/></svg>
+        <svg class="uv-coral" style="right:12%; --glow:#f472b6; animation-delay:3s;" width="68" height="58" viewBox="0 0 80 65"><path d="M22 65 Q12 35 8 20 Q22 25 30 45 Q35 15 45 8 Q50 32 48 48 Q62 24 72 22 Q62 45 56 65 Z" fill="#f472b6"/></svg>
+        <div class="seabed"></div>
+      </div>`
+  }
+];

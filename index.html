@@ -4,680 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>המירוץ לאקווריום - אקווריום ישראל</title>
-  <style>
-    :root {
-      --ocean-deep: #041e36;
-      --ocean-mid: #0a4275;
-      --ocean-bright: #0077b6;
-      --aqua-accent: #00b4d8;
-      --aqua-light: #90e0ef;
-      --gold-race: #ffb703;
-      --gold-dark: #fb8500;
-      --surface-white: rgba(255, 255, 255, 0.96);
-      --text-dark: #0f2942;
-      --text-muted: #4a6b82;
-      --success: #10b981;
-      --danger: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background: linear-gradient(180deg, #021424 0%, #063259 48%, #0a4b82 100%);
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Enhanced Ambient Ocean Side Animations */
-    .ambient-ocean {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .ambient-rays {
-      position: absolute;
-      inset: -20%;
-      background: repeating-linear-gradient(
-        108deg,
-        rgba(144, 224, 239, 0.05) 0px,
-        rgba(144, 224, 239, 0.05) 26px,
-        transparent 26px,
-        transparent 75px
-      );
-      animation: ambientRaySway 9s ease-in-out infinite alternate;
-    }
-
-    @keyframes ambientRaySway {
-      from { transform: rotate(-2deg) translateX(-18px); }
-      to { transform: rotate(2deg) translateX(18px); }
-    }
-
-    .side-kelp-left, .side-kelp-right {
-      position: fixed;
-      bottom: -10px;
-      width: 65px;
-      height: 220px;
-      opacity: 0.28;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .side-kelp-left { left: -12px; animation: kelpSway 5s ease-in-out infinite alternate; }
-    .side-kelp-right { right: -12px; transform: scaleX(-1); animation: kelpSwayRight 6s ease-in-out infinite alternate; }
-
-    @keyframes kelpSway {
-      from { transform: rotate(-4deg); }
-      to { transform: rotate(5deg); }
-    }
-
-    @keyframes kelpSwayRight {
-      from { transform: scaleX(-1) rotate(-4deg); }
-      to { transform: scaleX(-1) rotate(5deg); }
-    }
-
-    .bg-bubble {
-      position: absolute;
-      bottom: -40px;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), rgba(144,224,239,0.1));
-      border-radius: 50%;
-      animation: rise linear infinite;
-    }
-
-    @keyframes rise {
-      0% { transform: translateY(0) translateX(0) scale(0.9); opacity: 0; }
-      20% { opacity: 0.75; }
-      50% { transform: translateY(-55vh) translateX(12px) scale(1.05); }
-      85% { opacity: 0.55; }
-      100% { transform: translateY(-112vh) translateX(-8px) scale(1.25); opacity: 0; }
-    }
-
-    .side-fish-silhouette {
-      position: absolute;
-      opacity: 0.14;
-      animation: sideFishGlide linear infinite;
-    }
-
-    @keyframes sideFishGlide {
-      0% { transform: translateX(-120px); }
-      100% { transform: translateX(calc(100vw + 120px)); }
-    }
-
-    /* Full-Screen Fireworks Canvas */
-    #fireworksCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 50;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 480px;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .header-card {
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 20px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      border-bottom: 4px solid var(--gold-race);
-    }
-
-    .brand-group { display: flex; align-items: center; gap: 10px; }
-
-    .logo-wrap {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      flex-shrink: 0;
-      border: 1.5px solid #e0f2fe;
-    }
-
-    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
-
-    .brand-titles h1 { font-size: 1.12rem; font-weight: 800; color: var(--ocean-mid); line-height: 1.15; }
-    .brand-titles span { font-size: 0.76rem; color: var(--ocean-bright); font-weight: 600; display: block; }
-
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-
-    .team-badge {
-      background: #e0f4ff;
-      color: var(--ocean-mid);
-      padding: 5px 9px;
-      border-radius: 11px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      max-width: 115px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      border: 1px solid #bae6fd;
-    }
-
-    .live-board-btn {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      border-radius: 11px;
-      padding: 6px 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .progress-wrapper {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
-      border-radius: 14px;
-      padding: 9px 14px;
-      color: #fff;
-      display: none;
-    }
-
-    .progress-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
-    .progress-track { height: 8px; background: rgba(255, 255, 255, 0.25); border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--aqua-accent), var(--gold-race)); width: 0%; transition: width 0.5s ease; }
-
-    .main-card {
-      background: var(--surface-white);
-      border-radius: 24px;
-      padding: 20px 18px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-      animation: fadeIn 0.35s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, var(--gold-race), var(--gold-dark));
-      color: #1a1200;
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 5px 12px;
-      border-radius: 99px;
-      margin-bottom: 10px;
-    }
-
-    h2 { font-size: 1.3rem; color: var(--ocean-deep); margin-bottom: 8px; line-height: 1.3; }
-    p.desc { font-size: 0.94rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 14px; }
-
-    /* Pinchas the Octopus Guide Styles */
-    .pinchas-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 8px 0 16px;
-    }
-
-    .speech-bubble {
-      position: relative;
-      background: #e0f7fa;
-      border: 2.5px solid var(--aqua-accent);
-      border-radius: 20px;
-      padding: 14px 16px;
-      color: var(--ocean-deep);
-      font-size: 0.98rem;
-      font-weight: 700;
-      line-height: 1.5;
-      text-align: center;
-      box-shadow: 0 6px 16px rgba(0, 180, 216, 0.18);
-      margin-bottom: 14px;
-    }
-
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 12px 12px 0;
-      border-style: solid;
-      border-color: var(--aqua-accent) transparent transparent;
-    }
-
-    .pinchas-anim {
-      animation: pinchasBob 2.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes pinchasBob {
-      from { transform: translateY(0px) rotate(-1.5deg); }
-      to { transform: translateY(-7px) rotate(1.5deg); }
-    }
-
-    .pinchas-tentacle {
-      transform-origin: top center;
-      animation: tentacleWave 2.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes tentacleWave {
-      from { transform: rotate(-5deg); }
-      to { transform: rotate(6deg); }
-    }
-
-    .input-group { margin-bottom: 14px; }
-    .input-group label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; color: var(--ocean-mid); }
-
-    input[type="text"], input[type="password"] {
-      width: 100%;
-      padding: 13px 15px;
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      font-size: 1rem;
-      outline: none;
-      background: #f8fafc;
-    }
-
-    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--ocean-bright); background: #fff; }
-    input[type="text"]:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
-
-    .btn {
-      width: 100%;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 14px;
-      font-size: 0.98rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.15s, opacity 0.2s;
-    }
-
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--ocean-bright), var(--ocean-mid)); color: #fff; }
-    .btn-gold { background: linear-gradient(135deg, var(--gold-race), var(--gold-dark)); color: #1f1400; }
-    .btn-secondary { background: #e2e8f0; color: var(--text-dark); font-size: 0.88rem; padding: 11px 14px; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-
-    .media-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #03192e;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      margin-bottom: 12px;
-      border: 2px solid #bae6fd;
-    }
-
-    .media-layer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .media-layer iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .video-shield { position: absolute; inset: 0; z-index: 3; background: transparent; cursor: pointer; }
-
-    .video-lock-notice {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    /* Aquarium Scenes & UV Glow */
-    .aquarium-scene { width: 100%; height: 100%; position: relative; overflow: hidden; }
-    .light-rays {
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(105deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 18px, transparent 18px, transparent 48px);
-      animation: swayRays 6s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    @keyframes swayRays {
-      from { transform: skewX(-4deg) translateX(-8px); }
-      to { transform: skewX(4deg) translateX(8px); }
-    }
-
-    .seabed {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 22px;
-      background: linear-gradient(180deg, #1e3a52, #0f2336);
-      border-top-left-radius: 50% 10px;
-      border-top-right-radius: 50% 10px;
-    }
-
-    .swim-right { position: absolute; animation: swimRight linear infinite; }
-    .swim-left { position: absolute; animation: swimLeft linear infinite; }
-
-    @keyframes swimRight {
-      0% { left: -160px; transform: translateY(0px); }
-      25% { transform: translateY(-5px); }
-      50% { transform: translateY(4px); }
-      75% { transform: translateY(-4px); }
-      100% { left: calc(100% + 160px); transform: translateY(0px); }
-    }
-
-    @keyframes swimLeft {
-      0% { right: -160px; transform: translateY(0px); }
-      25% { transform: translateY(5px); }
-      50% { transform: translateY(-5px); }
-      75% { transform: translateY(4px); }
-      100% { right: calc(100% + 160px); transform: translateY(0px); }
-    }
-
-    .sleep-bob { position: absolute; animation: sleepFloat 3.2s ease-in-out infinite alternate; }
-    @keyframes sleepFloat {
-      0% { transform: translateY(0px) rotate(-1deg); }
-      100% { transform: translateY(5px) rotate(1.5deg); }
-    }
-
-    .zzz-float { position: absolute; color: #90e0ef; font-weight: 900; opacity: 0; animation: zzzRise 3s infinite ease-out; }
-    @keyframes zzzRise {
-      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
-      25% { opacity: 0.95; }
-      100% { transform: translate(16px, -36px) scale(1.25); opacity: 0; }
-    }
-
-    /* Station 7 Hide & Seek Reef Fish */
-    .reef-peek-1 { position: absolute; animation: peekFish1 6.5s ease-in-out infinite; }
-    .reef-peek-2 { position: absolute; animation: peekFish2 7.5s ease-in-out infinite; }
-    .reef-peek-3 { position: absolute; animation: peekFish3 5.8s ease-in-out infinite; }
-
-    @keyframes peekFish1 {
-      0%, 100% { left: 42%; top: 54%; transform: scale(0.4); opacity: 0; }
-      25%, 70% { left: 14%; top: 26%; transform: scale(1); opacity: 1; }
-    }
-    @keyframes peekFish2 {
-      0%, 100% { right: 42%; top: 54%; transform: scale(0.4); opacity: 0; }
-      30%, 75% { right: 14%; top: 24%; transform: scale(1); opacity: 1; }
-    }
-    @keyframes peekFish3 {
-      0%, 100% { left: 45%; top: 58%; transform: scale(0.4); opacity: 0; }
-      20%, 65% { left: 22%; top: 64%; transform: scale(0.95); opacity: 1; }
-    }
-
-    /* Enhanced Station 9 UV Flashlight Beam & Fluorescent Corals */
-    .uv-beam-cone {
-      position: absolute;
-      top: -15px;
-      left: 50%;
-      width: 220px;
-      height: 135%;
-      background: radial-gradient(ellipse at top, rgba(168, 85, 247, 0.72) 0%, rgba(126, 34, 206, 0.35) 55%, transparent 80%);
-      clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
-      transform-origin: top center;
-      animation: uvSweep 5s ease-in-out infinite alternate;
-      pointer-events: none;
-      mix-blend-mode: screen;
-    }
-
-    @keyframes uvSweep {
-      0% { transform: translateX(-50%) rotate(-32deg); }
-      50% { transform: translateX(-50%) rotate(0deg); }
-      100% { transform: translateX(-50%) rotate(32deg); }
-    }
-
-    .uv-coral-left { animation: uvGlowLeft 5s ease-in-out infinite alternate; }
-    .uv-coral-mid { animation: uvGlowMid 5s ease-in-out infinite alternate; }
-    .uv-coral-right { animation: uvGlowRight 5s ease-in-out infinite alternate; }
-
-    @keyframes uvGlowLeft {
-      0%, 28% { filter: drop-shadow(0 0 12px #f43f5e) brightness(1.85); }
-      45%, 100% { filter: brightness(0.4); }
-    }
-    @keyframes uvGlowMid {
-      0%, 25% { filter: brightness(0.4); }
-      40%, 62% { filter: drop-shadow(0 0 14px #10b981) brightness(1.9); }
-      78%, 100% { filter: brightness(0.4); }
-    }
-    @keyframes uvGlowRight {
-      0%, 68% { filter: brightness(0.4); }
-      82%, 100% { filter: drop-shadow(0 0 14px #38bdf8) brightness(1.9); }
-    }
-
-    .options-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
-    .option-btn {
-      width: 100%;
-      text-align: right;
-      padding: 12px 15px;
-      background: #f1f5f9;
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--text-dark);
-      cursor: pointer;
-    }
-    .option-btn.selected { border-color: var(--ocean-bright); background: #bae6fd; color: var(--ocean-deep); }
-
-    .camera-box {
-      border: 2.5px dashed var(--ocean-bright);
-      background: #f0f9ff;
-      border-radius: 18px;
-      padding: 16px 14px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .photo-preview-wrap {
-      display: none;
-      margin-top: 12px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 3px solid var(--success);
-    }
-
-    .photo-preview-wrap img, .photo-preview-wrap video {
-      width: 100%;
-      max-height: 210px;
-      object-fit: cover;
-      display: block;
-      background: #000;
-    }
-
-    .photo-verified-tag { background: var(--success); color: #fff; font-size: 0.82rem; font-weight: 800; padding: 6px; text-align: center; }
-
-    .stopwatch-card {
-      background: linear-gradient(135deg, #041e36, #0a365c);
-      color: #fff;
-      border-radius: 18px;
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 14px;
-      border: 2px solid var(--aqua-accent);
-    }
-
-    .pulse-instruction {
-      display: inline-block;
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--gold-race);
-      background: rgba(255, 183, 3, 0.15);
-      border: 1px solid rgba(255, 183, 3, 0.45);
-      padding: 6px 14px;
-      border-radius: 99px;
-      margin-bottom: 8px;
-      animation: pulseGlow 1.5s infinite ease-in-out;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(1.04); }
-    }
-
-    .timer-digits { font-size: 2.4rem; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 2px; color: #fff; }
-    .timer-sub { font-size: 0.82rem; color: #90e0ef; }
-
-    .locked-question-box { opacity: 0.55; pointer-events: none; transition: opacity 0.4s ease; }
-    .locked-question-box.unlocked { opacity: 1; pointer-events: auto; }
-
-    .feedback-box { padding: 11px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; margin-top: 10px; display: none; }
-    .feedback-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-    /* Finish Screen Celebration */
-    .finish-glow-title {
-      font-size: 1.55rem;
-      font-weight: 900;
-      background: linear-gradient(90deg, #0a4275, #0096c7, #fb8500);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 8px 0;
-    }
-
-    .rank-banner {
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      border: 2px solid #f59e0b;
-      color: #78350f;
-      border-radius: 16px;
-      padding: 12px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      margin: 12px 0;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
-    }
-
-    .uv-mission-callout {
-      background: linear-gradient(135deg, #2e1065, #4c1d95);
-      color: #f3e8ff;
-      border: 2px solid #a855f7;
-      border-radius: 16px;
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 800;
-      margin: 12px 0;
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
-    }
-
-    /* Live Leaderboard Table */
-    .leaderboard-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.86rem;
-    }
-
-    .leaderboard-table th {
-      background: #e0f2fe;
-      color: var(--ocean-deep);
-      padding: 8px 6px;
-      text-align: right;
-      font-weight: 800;
-    }
-
-    .leaderboard-table td {
-      padding: 8px 6px;
-      border-bottom: 1px solid #e2e8f0;
-      color: var(--text-dark);
-    }
-
-    .leaderboard-table tr.me-row {
-      background: #fef9c3;
-      font-weight: 800;
-    }
-
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 16, 30, 0.84);
-      z-index: 99;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-card {
-      background: #fff;
-      border-radius: 22px;
-      padding: 20px;
-      width: 100%;
-      max-width: 410px;
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-
-    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-
-    /* Subtle Hidden Reset Trigger */
-    .subtle-footer {
-      text-align: center;
-      margin-top: 28px;
-      padding-bottom: 12px;
-    }
-
-    .subtle-reset-trigger {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.22);
-      font-size: 0.7rem;
-      cursor: pointer;
-      padding: 6px 10px;
-    }
-
-    .hidden { display: none !important; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <canvas id="fireworksCanvas" class="hidden"></canvas>
-
-  <div class="ambient-ocean" id="bgBubbles">
-    <div class="ambient-rays"></div>
-    <svg class="side-kelp-left" viewBox="0 0 80 240" fill="none">
-      <path d="M25 240 Q5 180 30 130 Q50 80 20 20" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
-      <path d="M48 240 Q70 190 45 140 Q25 90 52 40" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round"/>
-    </svg>
-    <svg class="side-kelp-right" viewBox="0 0 80 240" fill="none">
-      <path d="M25 240 Q5 180 30 130 Q50 80 20 20" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
-      <path d="M48 240 Q70 190 45 140 Q25 90 52 40" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round"/>
-    </svg>
+  <div class="ambient-ocean" id="ambientOcean">
+    <div class="side-wave left"></div>
+    <div class="side-wave right"></div>
   </div>
 
   <div class="app-container">
     <header class="header-card">
       <div class="brand-group">
-        <div class="logo-wrap" id="secretAdminLogo" onclick="handleLogoTap()">
+        <div class="logo-wrap" onclick="handleLogoTap()">
           <img src="logo.png" alt="אקווריום ישראל" onerror="this.style.display='none'" />
         </div>
         <div class="brand-titles">
@@ -685,10 +24,7 @@
           <span>אקווריום ישראל • ירושלים</span>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="live-board-btn" onclick="openLiveLeaderboard()">🏆 טבלה חיה</button>
-        <div class="team-badge hidden" id="headerTeamBadge"></div>
-      </div>
+      <div class="team-badge hidden" id="headerTeamBadge"></div>
     </header>
 
     <div class="progress-wrapper" id="progressWrapper">
@@ -696,91 +32,93 @@
         <span id="progressLabel">תחנה 1 מתוך 9</span>
         <span id="progressPercent">0%</span>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
 
-    <!-- SCREEN 0: PINCHAS WELCOME SCREEN -->
-    <section class="main-card" id="screenPinchasIntro">
-      <div class="badge-pill">🐙 המדריך שלכם במירוץ</div>
-      <div class="pinchas-stage">
-        <div class="speech-bubble">
-          "שלום, אני <strong>פנחס התמנון</strong> ואני המדריך שלכם היום.<br>
-          אתם תשלחו אליי את התמונות והתשובות שלכם."
-        </div>
-        <div id="pinchasIntroAvatar"></div>
+    <section class="main-card" id="screenPinhasIntro">
+      <div style="text-align:center; margin-bottom:8px;">
+        <img src="logo.png" alt="אקווריום ישראל" style="height:44px;" onerror="this.style.display='none'" />
       </div>
-      <button class="btn btn-gold" onclick="goToTeamScreen()">
-        נעים מאוד פנחס! בואו נתחיל 🚀
-      </button>
+      <div class="pinhas-stage">
+        <div class="speech-bubble">
+          שלום, אני פנחס התמנון ואני המדריך שלכם היום.<br/>
+          אתם תשלחו אליי את התמונות והתשובות שלכם.
+        </div>
+        <div id="pinhasIntroSlot"></div>
+      </div>
+      <button class="btn btn-gold" onclick="goToTeamSetup()">קדימה, בואו נתחיל! 🐙</button>
     </section>
 
-    <!-- SCREEN 0.5: TEAM NAME ENTRY -->
     <section class="main-card hidden" id="screenStart">
       <div class="badge-pill">🏁 הזנקת המירוץ</div>
       <h2>הזינו את שם הקבוצה שלכם</h2>
-      <p class="desc">
-        בחרו שם קבוצה מנצח כדי שפנחס יוכל לעקוב אחרי ההתקדמות שלכם בטבלה החיה!
-      </p>
+      <p class="desc">בחרו שם מנצח לקבוצה וצאו לדרך בין תצוגות האקווריום!</p>
       <div class="input-group">
         <label for="teamNameInput">שם הקבוצה:</label>
-        <input type="text" id="teamNameInput" placeholder="לדוגמה: הכרישים של ירושלים" maxlength="30" />
+        <input type="text" id="teamNameInput" placeholder="לדוגמה: הכרישים של ירושלים" maxlength="28" />
       </div>
-      <button class="btn btn-gold" onclick="startGame()">
-        צאו לדרך! 🐠
-      </button>
-      <div class="feedback-box feedback-error" id="startError">יש להזין שם קבוצה כדי להתחיל במירוץ.</div>
+      <button class="btn btn-gold" onclick="startGame()">צאו לדרך! 🚀</button>
+      <div class="feedback-box feedback-error" id="startError">יש להזין שם קבוצה כדי להתחיל.</div>
     </section>
 
-    <!-- DYNAMIC STATION CONTAINER -->
-    <section class="main-card hidden" id="screenStation"></section>
+    <section class="main-card hidden" id="screenStation">
+      <div class="badge-pill" id="stBadge"></div>
+      <h2 id="stTitle"></h2>
+      <p class="desc" id="stDesc"></p>
 
-    <!-- FINISH SCREEN -->
-    <section class="main-card hidden" id="screenFinish" style="text-align:center;">
-      <div class="badge-pill">👑 אלופי האקווריום 👑</div>
-      <div class="finish-glow-title">✨ כל הכבוד! סיימתם את המרוץ! ✨</div>
-      <p class="desc" style="margin-bottom:6px;">
-        צוות <strong id="finishTeamName"></strong>, השלמתם את כל 9 התחנות!
-      </p>
-
-      <div class="rank-banner" id="finishRankBanner">
-        🏅 מחשב את המיקום שלכם בטבלה...
-      </div>
-
-      <div class="pinchas-stage" style="margin: 10px 0;">
-        <div class="speech-bubble" style="padding: 10px 16px; font-size: 1.1rem;">
-          "כל הכבוד!" 🎉
+      <div class="media-stage">
+        <div id="videoContainer">
+          <div class="video-shield" onclick="togglePlay()"></div>
+          <div id="ytPlayerMount"></div>
         </div>
-        <div id="pinchasFinishAvatar"></div>
+        <div id="aquariumStage" class="hidden"></div>
       </div>
 
-      <div class="uv-mission-callout">
-        🔦 האירו עם הפנסים שקיבלתם על תצוגת האלמוגים!
+      <div id="videoControlsArea" class="btn-stack">
+        <button class="btn btn-primary" id="playPauseBtn" onclick="togglePlay()">▶️ הפעלה / השהיה</button>
+        <div class="video-lock-notice" id="videoLockNotice">🔒 המשימה נפתחת בסוף הסרטון</div>
+        <button class="btn btn-gold hidden" id="openTaskBtn" onclick="openStationTask()"></button>
       </div>
 
-      <div class="media-stage" style="margin-top:12px;">
-        <div class="media-layer" id="finishUvScene"></div>
-      </div>
+      <div id="taskArea" class="hidden"></div>
+      <div class="feedback-box feedback-error" id="stationError"></div>
 
-      <button class="btn btn-primary" style="margin-top:10px;" onclick="openLiveLeaderboard()">
-        🏆 צפייה בטבלת המובילים החיה
-      </button>
+      <div class="live-board" id="stationLiveBoard">
+        <h4><span>📊 טבלת הקבוצות החיה</span><span style="font-size:0.75rem; color:#64748b;">מתעדכן אוטומטית</span></h4>
+        <div id="stationBoardRows">טוען נתונים...</div>
+      </div>
     </section>
 
-    <!-- SUBTLE HIDDEN RESET OPTION -->
-    <div class="subtle-footer">
-      <button class="subtle-reset-trigger" onclick="openResetConfirm()">ניהול נתוני מכשיר</button>
+    <section class="main-card hidden" id="screenFinish" style="text-align:center;">
+      <div style="margin-bottom:6px;">
+        <img src="logo.png" alt="אקווריום ישראל" style="height:46px;" onerror="this.style.display='none'" />
+      </div>
+      <div class="badge-pill">👑🏆 סיום המירוץ 🏆👑</div>
+      <div class="glow-finish-title">כל הכבוד! סיימתם את המרוץ!</div>
+      <p class="desc" style="margin-bottom:6px;">צוות <strong id="finishTeamName"></strong>, השלמתם בהצלחה את כל 9 התחנות!</p>
+      <div class="rank-banner" id="finishRankBanner">מחשב את המיקום שלכם...</div>
+      <div class="uv-hint-box">🔦 האירו עם הפנסים שקיבלתם על תצוגת האלמוגים!</div>
+
+      <div class="pinhas-stage" style="margin-top:12px;">
+        <div class="speech-bubble" style="font-size:1.15rem;">כל הכבוד! 🎉</div>
+        <div id="pinhasFinishSlot"></div>
+      </div>
+
+      <div class="live-board" style="text-align:right;">
+        <h4><span>🏆 דירוג המירוץ החי</span></h4>
+        <div id="finishBoardRows"></div>
+      </div>
+    </section>
+
+    <div class="hidden-reset-zone">
+      <button onclick="askResetConfirm()">איפוס נתוני קבוצה</button>
     </div>
   </div>
 
-  <!-- RESET CONFIRMATION MODAL -->
-  <div class="modal-overlay hidden" id="resetConfirmModal">
-    <div class="modal-card" style="text-align:center;">
-      <h3 style="color:var(--ocean-deep); margin-bottom:10px;">איפוס נתוני קבוצה והתחלה מחדש</h3>
-      <p style="font-size:0.95rem; color:var(--text-muted); margin-bottom:16px;">
-        האם אתה בטוח?
-      </p>
+  <div class="admin-modal-overlay hidden" id="resetConfirmModal">
+    <div class="admin-modal" style="text-align:center;">
+      <h3 style="color:var(--ocean-deep); margin-bottom:10px;">⚠️ איפוס נתונים</h3>
+      <p style="font-size:0.98rem; font-weight:700; margin-bottom:16px;">האם אתה בטוח?</p>
       <div style="display:flex; gap:10px;">
         <button class="btn btn-danger" onclick="confirmResetYes()">כן</button>
         <button class="btn btn-secondary" onclick="closeResetConfirm()">לא</button>
@@ -788,24 +126,9 @@
     </div>
   </div>
 
-  <!-- LIVE LEADERBOARD MODAL -->
-  <div class="modal-overlay hidden" id="leaderboardModal">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="color:var(--ocean-deep);">🏆 טבלה חיה - התקדמות הקבוצות</h3>
-        <button class="btn btn-secondary" style="width:auto; padding:6px 10px;" onclick="refreshLeaderboard()">🔄 רענן</button>
-      </div>
-      <div id="leaderboardContent" style="font-size:0.9rem; color:var(--text-muted);">טוען נתונים חיים...</div>
-      <div class="btn-stack">
-        <button class="btn btn-primary" onclick="closeLiveLeaderboard()">סגירה</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SECRET ADMIN MODAL -->
-  <div class="modal-overlay hidden" id="adminModalOverlay">
-    <div class="modal-card">
-      <h3 style="color:var(--ocean-deep); margin-bottom:8px;">🔐 בקרת מנהלים ומשקיפים</h3>
+  <div class="admin-modal-overlay hidden" id="adminModalOverlay">
+    <div class="admin-modal">
+      <h3 style="color:var(--ocean-deep); margin-bottom:8px;">🔐 לוח בקרה ומנהלים</h3>
       <div id="adminLoginView">
         <div class="input-group">
           <label for="adminCodeInput">הזינו קוד מנהל:</label>
@@ -817,9 +140,8 @@
         </div>
         <div class="feedback-box feedback-error" id="adminError">קוד שגוי</div>
       </div>
-
       <div id="adminControlsView" class="hidden">
-        <p style="font-size:0.86rem; color:var(--ocean-mid); font-weight:700;">קפיצה מהירה ופתיחת שלבים במכשיר זה:</p>
+        <p style="font-size:0.85rem; font-weight:700; color:var(--ocean-mid);">קפיצה מהירה לתחנה:</p>
         <div class="admin-grid">
           <button class="btn btn-secondary" onclick="adminJump(1)">תחנה 1</button>
           <button class="btn btn-secondary" onclick="adminJump(2)">תחנה 2</button>
@@ -830,17 +152,17 @@
           <button class="btn btn-secondary" onclick="adminJump(7)">תחנה 7</button>
           <button class="btn btn-secondary" onclick="adminJump(8)">תחנה 8</button>
           <button class="btn btn-secondary" onclick="adminJump(9)">תחנה 9</button>
-          <button class="btn btn-gold" onclick="adminUnlockCurrent()">פתח שלב נוכחי</button>
         </div>
-
-        <hr style="margin:14px 0; border:0; border-top:1px solid #e2e8f0;" />
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <p style="font-size:0.88rem; color:var(--ocean-deep); font-weight:800;">📊 שליטה ובקרה על כל הקבוצות:</p>
-          <button class="btn btn-secondary" style="width:auto; padding:5px 9px; font-size:0.78rem;" onclick="loadAdminTeams()">🔄 עדכן</button>
-        </div>
-        <div id="adminTeamsBoard" style="margin-top:8px; font-size:0.84rem;">טוען מצב קבוצות...</div>
         <div class="btn-stack">
-          <button class="btn btn-danger" style="font-size:0.82rem; padding:9px;" onclick="adminClearRemoteBoard()">🗑️ איפוס הטבלה החיה בענן (לפני משחק חדש)</button>
+          <button class="btn btn-gold" onclick="adminUnlockCurrent()">🔓 פתח נעילה נוכחית</button>
+          <button class="btn btn-secondary" onclick="syncSheet('get')">🔄 רענן טבלת קבוצות</button>
+          <button class="btn btn-danger" onclick="adminResetSheetAll()">🗑️ איפוס כל הטבלה בענן</button>
+        </div>
+        <div class="live-board" style="margin-top:12px;">
+          <h4><span>📋 כל הקבוצות הפעילות</span></h4>
+          <div id="adminTeamsList">טוען...</div>
+        </div>
+        <div class="btn-stack">
           <button class="btn btn-primary" onclick="closeAdminModal()">סגירה</button>
         </div>
       </div>
@@ -848,11 +170,21 @@
   </div>
 
   <script>
-    const ytTag = document.createElement('script');
-    ytTag.src = 'https://www.' + 'youtube.com' + '/iframe_api';
-    document.head.appendChild(ytTag);
+    async function bootAquariumApp() {
+      const modules = ['stations.html', 'features.html', 'engine.html'];
+      for (const file of modules) {
+        const res = await fetch(file + '?v=' + Date.now());
+        const text = await res.text();
+        const cleanCode = text.replace(/<\/?script[^>]*>/gi, '');
+        const s = document.createElement('script');
+        s.textContent = cleanCode;
+        document.body.appendChild(s);
+      }
+      const ytTag = document.createElement('script');
+      ytTag.src = 'https://www.' + 'youtube.com' + '/iframe_api';
+      document.head.appendChild(ytTag);
+    }
+    bootAquariumApp();
   </script>
-  <script src="stations.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>

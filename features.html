@@ -1,0 +1,262 @@
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzgJ5tqkQ1qPTBJQRpkl6WhotU1QP9d3R1LLU98O2ICY4uLTYBpdKMZNubof-MYhu_wHg/exec';
+
+function getPinhasSVG(size) {
+  const w = size || 130;
+  return `
+  <svg width="${w}" height="${w}" viewBox="0 0 160 160" class="pinhas-bob" xmlns="http://www.w3.org/2000/svg">
+    <g class="tentacle-sway">
+      <path d="M45 98 Q25 120 18 135 Q28 142 38 128 Q46 116 55 104" fill="#9333ea" stroke="#6b21a8" stroke-width="2"/>
+      <path d="M60 104 Q48 130 46 146 Q58 150 64 134 Q68 120 72 106" fill="#a855f7" stroke="#6b21a8" stroke-width="2"/>
+      <path d="M88 106 Q92 120 96 134 Q102 150 114 146 Q112 130 100 104" fill="#a855f7" stroke="#6b21a8" stroke-width="2"/>
+      <path d="M105 104 Q114 116 122 128 Q132 142 142 135 Q135 120 115 98" fill="#9333ea" stroke="#6b21a8" stroke-width="2"/>
+      <path d="M74 108 L74 146 Q80 152 86 146 L86 108" fill="#c084fc" stroke="#6b21a8" stroke-width="2"/>
+    </g>
+    <ellipse cx="80" cy="76" rx="38" ry="34" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>
+    <circle cx="54" cy="70" r="4" fill="#d8b4fe" opacity="0.6"/>
+    <circle cx="106" cy="72" r="5" fill="#d8b4fe" opacity="0.6"/>
+    <circle cx="67" cy="76" r="7" fill="#ffffff"/>
+    <circle cx="93" cy="76" r="7" fill="#ffffff"/>
+    <circle cx="68" cy="76" r="3.5" fill="#0f172a"/>
+    <circle cx="92" cy="76" r="3.5" fill="#0f172a"/>
+    <circle cx="69" cy="74.5" r="1.2" fill="#ffffff"/>
+    <circle cx="93" cy="74.5" r="1.2" fill="#ffffff"/>
+    <path d="M68 91 Q80 102 92 91" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Guide Hat -->
+    <ellipse cx="80" cy="46" rx="46" ry="9" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+    <path d="M48 45 C48 22, 112 22, 112 45 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+    <rect x="52" y="38" width="56" height="7" rx="2" fill="#0077b6"/>
+    <!-- Aquarium Emblem on Hat -->
+    <circle cx="80" cy="27" r="9" fill="#ffffff" stroke="#0077b6" stroke-width="1.5"/>
+    <path d="M74 27 Q80 22 85 27 Q80 32 74 27 L72 25 L72 29 Z" fill="#0077b6"/>
+    <text x="80" y="44" font-size="7.5" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">מדריך</text>
+  </svg>`;
+}
+
+function getPinhasMiniIcon() {
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f3e8ff;border-radius:50%;border:1px solid #c084fc;flex-shrink:0;">🐙</span>`;
+}
+
+function initAmbientOcean() {
+  const ocean = document.getElementById('ambientOcean');
+  if (!ocean) return;
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'bg-bubble';
+    const sz = Math.random() * 18 + 7;
+    b.style.width = sz + 'px';
+    b.style.height = sz + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.animationDuration = (Math.random() * 9 + 7) + 's';
+    b.style.animationDelay = (Math.random() * 6) + 's';
+    ocean.appendChild(b);
+  }
+  const fishTops = [18, 42, 68, 84];
+  fishTops.forEach((topPct, idx) => {
+    const f = document.createElement('div');
+    f.className = 'ambient-fish';
+    f.style.top = topPct + '%';
+    f.style.animationDuration = (16 + idx * 4) + 's';
+    f.style.animationDelay = (idx * 3) + 's';
+    f.innerHTML = `<svg width="64" height="30" viewBox="0 0 64 30"><path d="M12 15 Q32 2 52 15 Q32 28 12 15 L2 6 L4 24 Z" fill="#90e0ef"/></svg>`;
+    ocean.appendChild(f);
+  });
+}
+
+function verifyAquaticPhoto(file, callback) {
+  if (!file || !file.type.startsWith('image/')) {
+    callback(false, 'יש לצלם תמונה דרך המצלמה.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 240;
+      canvas.height = Math.max(120, Math.round((img.height / img.width) * 240));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+      let totalBr = 0;
+      let aquaticPx = 0;
+      let vibrantMarinePx = 0;
+      let count = 0;
+
+      for (let i = 0; i < d.length; i += 16) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const br = (r + g + b) / 3;
+        totalBr += br;
+        count++;
+
+        // Dark or blue/cyan aquarium water tones
+        const isBlueWater = (b > r + 8 && b >= g - 10 && br < 185);
+        const isDarkTank = (br < 85 && b >= r - 5);
+        // Colorful fish/coral highlights inside dark/blue tank (orange clownfish, neon coral)
+        const isFishOrCoral = ((r > g + 35 && r > b + 35 && br < 210) || (b > r + 25 && r > 70 && br < 190));
+
+        if (isBlueWater || isDarkTank) aquaticPx++;
+        if (isFishOrCoral) vibrantMarinePx++;
+      }
+
+      const avgBr = totalBr / count;
+      const aqRatio = aquaticPx / count;
+      const fishRatio = vibrantMarinePx / count;
+
+      // Reject bright room/ceiling/wall photos
+      if (avgBr > 165) {
+        callback(false, 'התמונה מוארת מדי (לא נראית כמו תצוגת אקווריום). כוונו את המצלמה אל המים החשוכים/הכחולים וצלמו שוב!');
+        return;
+      }
+
+      // Require clear presence of dark/blue water tones or marine colors
+      if (aqRatio < 0.28 && (aqRatio + fishRatio) < 0.34) {
+        callback(false, 'לא זוהה אקווריום עם מים או דגים בתמונה. התקרבו לתצוגה וצלמו שוב!');
+        return;
+      }
+
+      callback(true, e.target.result);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+let cachedTeams = [];
+
+async function syncSheet(action) {
+  try {
+    const params = new URLSearchParams({ action: action || 'get' });
+    if (action === 'update' && window.gameState && window.gameState.teamName) {
+      params.set('team', window.gameState.teamName);
+      params.set('step', String(window.gameState.step));
+    }
+    const res = await fetch(SHEET_URL + '?' + params.toString());
+    const json = await res.json();
+    if (json && json.ok && Array.isArray(json.teams)) {
+      cachedTeams = json.teams;
+      renderLiveBoards();
+    }
+  } catch (err) {
+    console.warn('Sync issue:', err);
+  }
+}
+
+function getSortedTeams(teams) {
+  return [...teams].sort((a, b) => {
+    if (b.step !== a.step) return b.step - a.step;
+    if (a.finishedAt && b.finishedAt) {
+      return new Date(a.finishedAt).getTime() - new Date(b.finishedAt).getTime();
+    }
+    return new Date(b.lastUpdate || 0).getTime() - new Date(a.lastUpdate || 0).getTime();
+  });
+}
+
+function renderLiveBoards() {
+  const sorted = getSortedTeams(cachedTeams);
+  const myTeam = (window.gameState && window.gameState.teamName) ? window.gameState.teamName.trim() : '';
+
+  const buildRowsHtml = (isAdmin) => {
+    if (!sorted.length) {
+      return '<div style="font-size:0.82rem;color:#64748b;padding:6px;">עדיין אין קבוצות רשומות בטבלה.</div>';
+    }
+    return sorted.map((t, idx) => {
+      const isMe = myTeam && t.team === myTeam;
+      const statusText = t.step >= 10 ? '🏆 סיימו!' : ('תחנה ' + t.step + ' / 9');
+      const timeStr = t.lastUpdate ? new Date(t.lastUpdate).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '';
+      return `
+        <div class="board-row ${isMe ? 'me' : ''}">
+          <span><strong>#${idx + 1}</strong> ${t.team} ${isMe ? '(אתם)' : ''}</span>
+          <span>${statusText} ${isAdmin && timeStr ? '<small style="color:#64748b;">(' + timeStr + ')</small>' : ''}</span>
+        </div>`;
+    }).join('');
+  };
+
+  const stBoard = document.getElementById('stationBoardRows');
+  if (stBoard) stBoard.innerHTML = buildRowsHtml(false);
+
+  const finBoard = document.getElementById('finishBoardRows');
+  if (finBoard) finBoard.innerHTML = buildRowsHtml(false);
+
+  const admBoard = document.getElementById('adminTeamsList');
+  if (admBoard) admBoard.innerHTML = buildRowsHtml(true);
+
+  const rankBanner = document.getElementById('finishRankBanner');
+  if (rankBanner && myTeam) {
+    const myIdx = sorted.findIndex(t => t.team === myTeam);
+    if (myIdx >= 0) {
+      rankBanner.textContent = '🏅 סיימתם במקום ה-' + (myIdx + 1) + ' מתוך ' + sorted.length + ' קבוצות!';
+    } else {
+      rankBanner.textContent = '🏅 סיימתם את המירוץ בהצלחה!';
+    }
+  }
+}
+
+function launchFullScreenFireworks() {
+  const canvas = document.getElementById('fireworksCanvas');
+  if (!canvas) return;
+  canvas.classList.remove('hidden');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const colors = ['#ffb703', '#fb8500', '#00b4d8', '#ec4899', '#10b981', '#a855f7', '#fde047'];
+  const icons = ['👑', '🍬', '🍭', '✨'];
+
+  function spawnBurst() {
+    const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+    const cy = Math.random() * canvas.height * 0.55 + canvas.height * 0.1;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 42; i++) {
+      const angle = (Math.PI * 2 * i) / 42;
+      const speed = Math.random() * 4.5 + 1.5;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color: color,
+        emoji: i % 9 === 0 ? icons[Math.floor(Math.random() * icons.length)] : null
+      });
+    }
+  }
+
+  spawnBurst();
+  const burstTimer = setInterval(spawnBurst, 950);
+
+  function animate() {
+    if (canvas.classList.contains('hidden')) {
+      clearInterval(burstTimer);
+      return;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.045;
+      p.alpha -= 0.014;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = p.alpha;
+      if (p.emoji) {
+        ctx.font = '20px sans-serif';
+        ctx.fillText(p.emoji, p.x, p.y);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+</script>
