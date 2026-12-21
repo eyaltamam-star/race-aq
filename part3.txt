@@ -1,0 +1,551 @@
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzgJ5tqkQ1qPTBJQRpkl6WhotU1QP9d3R1LLU98O2ICY4uLTYBpdKMZNubof-MYhu_wHg/exec';
+const STORAGE_KEY = 'israel_aquarium_race_v6';
+const ADMIN_PIN = '1919';
+
+let gameState = {
+  teamName: '',
+  step: -1,
+  videoDone: {},
+  photoDone: {},
+  timerEnds: {}
+};
+
+let ytPlayer = null;
+let watchInterval = null;
+let stationTimerInterval = null;
+let maxWatched = 0;
+let selectedOptionCorrect = null;
+let liveTeamsData = [];
+let logoTapCount = 0;
+let logoTapTimer = null;
+let isAdminMode = false;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { gameState = { ...gameState, ...JSON.parse(raw) }; } catch (e) {}
+  }
+  renderScreen();
+  syncSheet('get');
+}
+
+async function syncSheet(action, extraStep) {
+  try {
+    let url = SHEET_URL + '?action=' + encodeURIComponent(action);
+    if (action === 'update' && gameState.teamName) {
+      url += '&team=' + encodeURIComponent(gameState.teamName) + '&step=' + encodeURIComponent(extraStep !== undefined ? extraStep : gameState.step);
+    }
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json && json.ok && Array.isArray(json.teams)) {
+      liveTeamsData = json.teams;
+      renderLiveBoards();
+    }
+  } catch (e) {}
+}
+
+function getSortedTeams() {
+  return [...liveTeamsData].sort((a, b) => {
+    if (b.step !== a.step) return b.step - a.step;
+    if (a.finishedAt && b.finishedAt) return new Date(a.finishedAt) - new Date(b.finishedAt);
+    if (a.finishedAt) return -1;
+    if (b.finishedAt) return 1;
+    return 0;
+  });
+}
+
+function formatStepLabel(step) {
+  if (step >= 10) return '🏆 סיימו את המירוץ!';
+  if (step <= 0) return 'בהכנה לזינוק';
+  return 'תחנה ' + step + ' מתוך 9';
+}
+
+function renderLiveBoards() {
+  const sorted = getSortedTeams();
+  const buildRows = (limit) => {
+    if (!sorted.length) return '<div style="color:#64748b; font-size:0.82rem;">עדיין אין קבוצות רשומות במירוץ...</div>';
+    return sorted.slice(0, limit).map((t, idx) => {
+      const isMe = t.team === gameState.teamName;
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
+      return '<div class="board-row ' + (isMe ? 'me' : '') + '">' +
+        '<span>' + medal + ' ' + escapeHtml(t.team) + (isMe ? ' (אתם)' : '') + '</span>' +
+        '<span style="color:#0a4275; font-weight:700;">' + formatStepLabel(t.step) + '</span>' +
+      '</div>';
+    }).join('');
+  };
+
+  const stRows = document.getElementById('stationBoardRows');
+  if (stRows) stRows.innerHTML = buildRows(8);
+
+  const finRows = document.getElementById('finishBoardRows');
+  if (finRows) finRows.innerHTML = buildRows(20);
+
+  const admRows = document.getElementById('adminTeamsList');
+  if (admRows) admRows.innerHTML = buildRows(50);
+
+  if (gameState.step >= 10 && gameState.teamName) {
+    const rankIdx = sorted.findIndex(t => t.team === gameState.teamName);
+    const rankBanner = document.getElementById('finishRankBanner');
+    if (rankBanner) {
+      if (rankIdx >= 0) {
+        rankBanner.textContent = '🏅 סיימתם במקום ה-' + (rankIdx + 1) + ' מתוך ' + sorted.length + ' קבוצות!';
+      } else {
+        rankBanner.textContent = '🏅 כל הכבוד! סיימתם את המסלול בהצלחה!';
+      }
+    }
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function goToTeamSetup() {
+  gameState.step = 0;
+  saveState();
+  renderScreen();
+}
+
+function startGame() {
+  const name = document.getElementById('teamNameInput').value.trim();
+  const err = document.getElementById('startError');
+  if (!name) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  gameState.teamName = name;
+  gameState.step = 1;
+  saveState();
+  renderScreen();
+  syncSheet('update', 1);
+}
+
+function renderScreen() {
+  ['screenPinhasIntro', 'screenStart', 'screenStation', 'screenFinish'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+
+  const badge = document.getElementById('headerTeamBadge');
+  const progWrap = document.getElementById('progressWrapper');
+
+  if (gameState.teamName) {
+    badge.textContent = 'קבוצה: ' + gameState.teamName;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+
+  if (gameState.step === -1) {
+    document.getElementById('screenPinhasIntro').classList.remove('hidden');
+    progWrap.style.display = 'none';
+    stopFireworks();
+  } else if (gameState.step === 0) {
+    document.getElementById('screenStart').classList.remove('hidden');
+    progWrap.style.display = 'none';
+    stopFireworks();
+  } else if (gameState.step >= 1 && gameState.step <= 9) {
+    document.getElementById('screenStation').classList.remove('hidden');
+    progWrap.style.display = 'block';
+    const pct = Math.round(((gameState.step - 1) / 9) * 100);
+    document.getElementById('progressLabel').textContent = 'תחנה ' + gameState.step + ' מתוך 9';
+    document.getElementById('progressPercent').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    stopFireworks();
+    setupStationView(gameState.step);
+  } else {
+    document.getElementById('screenFinish').classList.remove('hidden');
+    progWrap.style.display = 'block';
+    document.getElementById('progressLabel').textContent = 'הושלם!';
+    document.getElementById('progressPercent').textContent = '100%';
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('finishTeamName').textContent = gameState.teamName;
+    startFireworks();
+    syncSheet('update', 10);
+  }
+}
+
+function setupStationView(num) {
+  const st = STATIONS_DATA[num];
+  if (!st) return;
+
+  clearInterval(watchInterval);
+  clearInterval(stationTimerInterval);
+  selectedOptionCorrect = null;
+
+  document.getElementById('stBadge').textContent = st.badge;
+  document.getElementById('stTitle').textContent = st.title;
+  document.getElementById('stDesc').textContent = st.desc;
+  document.getElementById('stationError').style.display = 'none';
+
+  document.getElementById('videoContainer').classList.remove('hidden');
+  document.getElementById('aquariumStage').classList.add('hidden');
+  document.getElementById('aquariumStage').innerHTML = st.sceneHtml;
+  document.getElementById('videoControlsArea').classList.remove('hidden');
+  document.getElementById('taskArea').classList.add('hidden');
+  document.getElementById('taskArea').innerHTML = '';
+
+  const openBtn = document.getElementById('openTaskBtn');
+  openBtn.textContent = st.openBtnText;
+
+  if (gameState.videoDone[num] || isAdminMode) {
+    document.getElementById('videoLockNotice').classList.add('hidden');
+    openBtn.classList.remove('hidden');
+  } else {
+    document.getElementById('videoLockNotice').classList.remove('hidden');
+    openBtn.classList.add('hidden');
+  }
+
+  mountYouTubePlayer(st.videoId, num);
+}
+
+function mountYouTubePlayer(videoId, stationNum) {
+  maxWatched = 0;
+  const mount = document.getElementById('ytPlayerMount');
+  mount.innerHTML = '<div id="ytFrameTarget"></div>';
+
+  const createIt = () => {
+    if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+      try { ytPlayer.destroy(); } catch (e) {}
+    }
+    ytPlayer = new YT.Player('ytFrameTarget', {
+      videoId: videoId,
+      playerVars: { controls: 0, disablekb: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 0 },
+      events: {
+        onStateChange: (e) => onPlayerStateChange(e, stationNum)
+      }
+    });
+  };
+
+  if (window.YT && window.YT.Player) {
+    createIt();
+  } else {
+    window.onYouTubeIframeAPIReady = createIt;
+  }
+}
+
+function togglePlay() {
+  if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
+  if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+    ytPlayer.pauseVideo();
+  } else {
+    ytPlayer.playVideo();
+  }
+}
+
+function onPlayerStateChange(event, num) {
+  const btn = document.getElementById('playPauseBtn');
+  if (event.data === YT.PlayerState.PLAYING) {
+    btn.textContent = '⏸️ השהה סרטון';
+    clearInterval(watchInterval);
+    watchInterval = setInterval(() => {
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      const cur = ytPlayer.getCurrentTime();
+      const dur = ytPlayer.getDuration();
+      if (cur > maxWatched + 2) {
+        ytPlayer.seekTo(maxWatched, true);
+      } else {
+        maxWatched = Math.max(maxWatched, cur);
+      }
+      if (dur > 0 && maxWatched >= dur - 1.5) {
+        unlockStationVideo(num);
+      }
+    }, 500);
+  } else if (event.data === YT.PlayerState.ENDED) {
+    btn.textContent = '▶️ הפעל שוב';
+    clearInterval(watchInterval);
+    unlockStationVideo(num);
+  } else {
+    btn.textContent = '▶️ המשך צפייה';
+    clearInterval(watchInterval);
+  }
+}
+
+function unlockStationVideo(num) {
+  gameState.videoDone[num] = true;
+  saveState();
+  if (gameState.step === num) {
+    document.getElementById('videoLockNotice').classList.add('hidden');
+    document.getElementById('openTaskBtn').classList.remove('hidden');
+  }
+}
+
+function openStationTask() {
+  if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+    try { ytPlayer.pauseVideo(); } catch (e) {}
+  }
+  clearInterval(watchInterval);
+
+  const num = gameState.step;
+  const st = STATIONS_DATA[num];
+  document.getElementById('videoContainer').classList.add('hidden');
+  document.getElementById('aquariumStage').classList.remove('hidden');
+  document.getElementById('videoControlsArea').classList.add('hidden');
+
+  const taskArea = document.getElementById('taskArea');
+  taskArea.classList.remove('hidden');
+  buildTaskUI(num, st, taskArea);
+}
+
+function buildTaskUI(num, st, container) {
+  let html = '';
+  const miniIcon = typeof getPinhasMiniIcon === 'function' ? getPinhasMiniIcon() : '🐙';
+
+  if (st.hasPhoto) {
+    html += '<div class="camera-box">' +
+      '<h3 style="font-size:1.06rem; color:var(--ocean-deep); margin-bottom:6px;">' + st.photoPrompt + '</h3>' +
+      '<input type="file" id="stationCameraInput" accept="image/*" capture="environment" class="hidden" onchange="onStationPhoto(event, ' + num + ')" />' +
+      '<button class="btn btn-primary" onclick="document.getElementById(\'stationCameraInput\').click()">📷 פתיחת מצלמה וצילום</button>' +
+      '<div class="photo-preview-wrap" id="stPhotoWrap" style="' + (gameState.photoDone[num] ? 'display:block;' : '') + '">' +
+        '<img id="stPhotoImg" alt="תצוגה" />' +
+        '<div class="photo-verified-tag">✅ התמונה אומתה בהצלחה!</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  if (st.hasVideoCapture) {
+    html += '<div class="camera-box">' +
+      '<h3 style="font-size:1.06rem; color:var(--ocean-deep); margin-bottom:6px;">' + st.videoPrompt + '</h3>' +
+      '<input type="file" id="stationVideoInput" accept="video/*" capture="environment" class="hidden" onchange="onStationVideo(event, ' + num + ')" />' +
+      '<button class="btn btn-primary" onclick="document.getElementById(\'stationVideoInput\').click()">🎥 פתיחת מצלמת וידאו (מינימום 20 שניות)</button>' +
+      '<div class="photo-preview-wrap" id="stVideoWrap">' +
+        '<video id="stVideoPreview" controls playsinline></video>' +
+        '<div class="photo-verified-tag" id="stVideoTag">✅ הסרטון אומת!</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  if (st.timerSec) {
+    html += '<div class="stopwatch-card">' +
+      '<div class="pulse-instruction">' + st.timerHint + '</div>' +
+      '<div class="timer-digits" id="stTimerDigits">00:00</div>' +
+      '<div style="font-size:0.8rem; color:#90e0ef;" id="stTimerSub">השאלה תיפתח בסיום הספירה לאחור</div>' +
+    '</div>';
+  }
+
+  const wrapClass = st.timerSec ? 'locked-question-box' : '';
+  html += '<div id="stQuestionBlock" class="' + wrapClass + '">';
+
+  if (st.questionType === 'mcq') {
+    html += '<h3 style="font-size:1.05rem; color:var(--ocean-mid); margin-bottom:10px;">' + st.question + '</h3>' +
+      '<div class="options-list" id="stMcqList">' +
+      st.options.map(opt => '<button class="option-btn" onclick="selectMcqOption(this, ' + opt.correct + ')">' + opt.text + '</button>').join('') +
+      '</div>';
+  } else if (st.questionType === 'text' || st.questionType === 'number') {
+    html += '<div class="input-group">' +
+      '<label for="stTextAnswer" style="font-size:1.04rem;">' + st.question + '</label>' +
+      '<input type="text" id="stTextAnswer" placeholder="' + (st.timerSec ? 'המתינו לסיום הסטופר...' : 'הקלידו את תשובתכם לפנחס...') + '" ' + (st.timerSec ? 'disabled' : '') + ' />' +
+    '</div>';
+  }
+
+  html += '<button class="btn btn-gold" id="stSubmitBtn" onclick="submitStationTask(' + num + ')" ' + (st.timerSec ? 'disabled' : '') + '>' +
+    miniIcon + ' <span>' + (st.timerSec ? '🔒 המענה ייפתח בסיום הסטופר' : st.submitBtnText) + '</span>' +
+  '</button>';
+  html += '</div>';
+
+  html += '<div class="btn-stack"><button class="btn btn-secondary" onclick="setupStationView(' + num + ')">🔄 צפייה שנית בסרטון</button></div>';
+  container.innerHTML = html;
+
+  if (st.timerSec) {
+    if (!gameState.timerEnds[num]) {
+      gameState.timerEnds[num] = Date.now() + st.timerSec * 1000;
+      saveState();
+    }
+    startStationCountdown(num, st.submitBtnText);
+  }
+}
+
+function startStationCountdown(num, readyBtnText) {
+  clearInterval(stationTimerInterval);
+  const tick = () => {
+    const rem = gameState.timerEnds[num] - Date.now();
+    const digits = document.getElementById('stTimerDigits');
+    if (!digits) return;
+    if (rem <= 0) {
+      clearInterval(stationTimerInterval);
+      digits.textContent = '00:00';
+      const sub = document.getElementById('stTimerSub');
+      if (sub) sub.textContent = 'הזמן הסתיים! כעת ניתן לענות';
+      const qBlock = document.getElementById('stQuestionBlock');
+      if (qBlock) qBlock.classList.add('unlocked');
+      const inp = document.getElementById('stTextAnswer');
+      if (inp) { inp.disabled = false; inp.placeholder = 'הקלידו את תשובתכם לפנחס...'; }
+      const btn = document.getElementById('stSubmitBtn');
+      if (btn) {
+        btn.disabled = false;
+        const miniIcon = typeof getPinhasMiniIcon === 'function' ? getPinhasMiniIcon() : '🐙';
+        btn.innerHTML = miniIcon + ' <span>' + readyBtnText + '</span>';
+      }
+      return;
+    }
+    const sec = Math.ceil(rem / 1000);
+    digits.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  };
+  tick();
+  stationTimerInterval = setInterval(tick, 250);
+}
+
+function selectMcqOption(btn, isCorrect) {
+  document.querySelectorAll('#stMcqList .option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedOptionCorrect = isCorrect;
+  document.getElementById('stationError').style.display = 'none';
+}
+
+function onStationPhoto(event, num) {
+  const file = event.target.files[0];
+  const err = document.getElementById('stationError');
+  if (!file) return;
+  verifyAquariumImage(file, (ok, dataUrl) => {
+    if (!ok) {
+      err.textContent = 'התמונה מוארת מדי או לא נראית כמו אקווריום עם מים ודגים. כוונו אל התצוגה וצלמו שוב!';
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    gameState.photoDone[num] = true;
+    saveState();
+    const imgEl = document.getElementById('stPhotoImg');
+    if (imgEl) imgEl.src = dataUrl;
+    const wrap = document.getElementById('stPhotoWrap');
+    if (wrap) wrap.style.display = 'block';
+  });
+}
+
+function onStationVideo(event, num) {
+  const file = event.target.files[0];
+  const err = document.getElementById('stationError');
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const vid = document.getElementById('stVideoPreview');
+  vid.onloadedmetadata = function() {
+    if (vid.duration && vid.duration < 19.5) {
+      err.textContent = 'הסרטון קצר מדי (' + Math.round(vid.duration) + ' שניות). יש לצלם לפחות 20 שניות!';
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    gameState.photoDone[num] = true;
+    saveState();
+    document.getElementById('stVideoWrap').style.display = 'block';
+    document.getElementById('stVideoTag').textContent = '✅ הסרטון אומת (' + Math.round(vid.duration) + ' שניות)!';
+  };
+  vid.src = url;
+}
+
+function submitStationTask(num) {
+  const st = STATIONS_DATA[num];
+  const err = document.getElementById('stationError');
+
+  if ((st.hasPhoto || st.hasVideoCapture) && !gameState.photoDone[num]) {
+    err.textContent = st.hasVideoCapture ? 'יש לצלם סרטון של 20 שניות לפחות לפני ההמשך!' : 'יש לצלם תחילה את התצוגה כדי שפנחס יאשר!';
+    err.style.display = 'block';
+    return;
+  }
+
+  if (st.questionType === 'mcq') {
+    if (selectedOptionCorrect === null) {
+      err.textContent = 'אנא בחרו תשובה לפני השליחה לפנחס.';
+      err.style.display = 'block';
+      return;
+    }
+    if (!selectedOptionCorrect) {
+      err.textContent = 'לא בדיוק... נסו שוב!';
+      err.style.display = 'block';
+      return;
+    }
+  } else if (st.questionType === 'text') {
+    const val = (document.getElementById('stTextAnswer').value || '').trim().replace(/[.!?,״"']/g, '').replace(/\s+/g, ' ');
+    if (!st.acceptedAnswers.includes(val)) {
+      err.textContent = 'לא מדויק — נסו שוב!';
+      err.style.display = 'block';
+      return;
+    }
+  } else if (st.questionType === 'number') {
+    const val = (document.getElementById('stTextAnswer').value || '').trim();
+    if (!isValidHebrewNumber(val)) {
+      err.textContent = 'כתבו את מספר הדגים!';
+      err.style.display = 'block';
+      return;
+    }
+  }
+
+  err.style.display = 'none';
+  gameState.step = num + 1;
+  saveState();
+  renderScreen();
+  syncSheet('update', gameState.step);
+}
+
+// SECRET RESET & ADMIN
+function askResetConfirm() {
+  document.getElementById('resetConfirmModal').classList.remove('hidden');
+}
+function closeResetConfirm() {
+  document.getElementById('resetConfirmModal').classList.add('hidden');
+}
+function confirmResetYes() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function handleLogoTap() {
+  logoTapCount++;
+  clearTimeout(logoTapTimer);
+  logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
+  if (logoTapCount >= 5) {
+    logoTapCount = 0;
+    document.getElementById('adminModalOverlay').classList.remove('hidden');
+    document.getElementById('adminLoginView').classList.remove('hidden');
+    document.getElementById('adminControlsView').classList.add('hidden');
+    document.getElementById('adminCodeInput').value = '';
+    document.getElementById('adminError').style.display = 'none';
+  }
+}
+
+function verifyAdminCode() {
+  if (document.getElementById('adminCodeInput').value.trim() === ADMIN_PIN) {
+    isAdminMode = true;
+    [1,2,3,4,5,6,7,8,9].forEach(n => { gameState.videoDone[n] = true; });
+    saveState();
+    document.getElementById('adminLoginView').classList.add('hidden');
+    document.getElementById('adminControlsView').classList.remove('hidden');
+    syncSheet('get');
+  } else {
+    document.getElementById('adminError').style.display = 'block';
+  }
+}
+
+function closeAdminModal() {
+  document.getElementById('adminModalOverlay').classList.add('hidden');
+}
+
+function adminJump(stNum) {
+  if (!gameState.teamName) gameState.teamName = 'צוות בדיקה';
+  gameState.step = stNum;
+  saveState();
+  renderScreen();
+  closeAdminModal();
+}
+
+function adminUnlockCurrent() {
+  const s = gameState.step;
+  if (s >= 1 && s <= 9) {
+    gameState.videoDone[s] = true;
+    gameState.timerEnds[s] = Date.now() - 1000;
+    saveState();
+    renderScreen();
+  }
+  closeAdminModal();
+}
+
+async function adminResetSheetAll() {
+  await syncSheet('resetAll');
+  alert('כל טבלת הקבוצות בענן אופסה!');
+}
+
+setInterval(() => {
+  if (gameState.step >= 1) syncSheet('get');
+}, 15000);
